@@ -1043,7 +1043,17 @@ body{font-feature-settings:"tnum" 0}
 .pi-s.kh .pi-clip.cut{max-height:78px}
 .pi-s.open .pi-clip.cut{max-height:none;-webkit-mask-image:none;mask-image:none}
 .pi-ddb{display:block;min-height:40px;padding:0;border:0;background:none;color:#C2501F;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.thr-chon{margin:8px 0 0;font-size:12.5px;font-weight:700}
+.thr-chon{margin:12px 0 0;font-size:14px;font-weight:700;color:#1E2A52}.thr-chon small{display:block;font-size:12px;font-weight:500;color:#7A7F95}
+/* Ô chọn quà: hai cột, khối nổi, đang chọn nền xanh đen (29/11/2026) */
+.cx-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 10px;margin:12px 0 14px}
+.cx-btns>.cxb:last-child:nth-child(odd){grid-column:1/-1}
+.cx-btns button.cxb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:12px 6px 9px;border:1px solid #F0DFD4;border-radius:14px;background:linear-gradient(180deg,#fff,#FFF6F1);box-shadow:0 4px 0 #E8D5C8;color:#1E2A52;font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:center;white-space:normal;cursor:pointer}
+.cx-btns .gk-p{font-size:18px;font-weight:700;color:#C2501F;white-space:nowrap;font-variant-numeric:tabular-nums}.cx-btns .gk-p small{font-size:11px;font-weight:600;opacity:.75}
+.cx-btns button.cxb.re .gk-p{color:#0B7A55}
+.cx-btns .gk-re{position:absolute;top:-9px;left:50%;transform:translateX(-50%);text-decoration:none;background:#0B7A55;color:#fff;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.cx-btns button.cxb.on{background:linear-gradient(180deg,#2B3A70,#1E2A52);border-color:#1E2A52;color:#fff;box-shadow:0 4px 0 #0F1731,0 10px 18px rgba(30,42,82,.3)}
+.cx-btns button.cxb.on .gk-p{color:#FFD479}
+.cx-btns button.cxb:disabled{opacity:.45;cursor:default}
 
 </style>
 </head>
@@ -1334,11 +1344,25 @@ function altPick(w, q) {
   return c[0];
 }
 const altName = (d, gi) => GIFTS[gi].ty === 's' ? 'cùng loại' : niceName(giftName(GIFTS[gi].l));
+/* Ô chọn quà (người dùng chọn 29/11/2026: bố cục mẫu 2 hai cột, khối nổi mẫu 3, nhãn "Rẻ nhất"). */
+function gkPrice(d0, q, gi) {   // giá cuối một đơn vị nếu chọn quà gi, mua q (đã gộp CTKM đặc biệt như số lớn trên thẻ)
+  const w = d0.w, keep = gkOf[w]; gkOf[w] = gi;
+  const b = bothCalc(d0, q), r = calcQuy(d0, q);
+  if (keep == null) delete gkOf[w]; else gkOf[w] = keep;
+  return b ? b.P : (!r.miss && !r.skip && r.P != null ? r.P : null);
+}
+// list: [{attr, name, P, on}] -> các ô; "Rẻ nhất" cho (các) ô giá thấp nhất khi giá khác nhau
+function gkCards(list, unit) {
+  const ps = list.map(x => x.P).filter(p => p != null).map(Math.round), min = Math.min(...ps), coRe = ps.length > 1 && min < Math.max(...ps);
+  return '<div class="cx-btns">' + list.map(x => { const re = coRe && x.P != null && Math.round(x.P) === min;
+    return '<button type="button" class="cxb gkb' + (x.on ? ' on' : '') + (re ? ' re' : '') + '" ' + x.attr + '>' + (re ? '<u class="gk-re">Rẻ nhất</u>' : '') + '<span>' + esc(x.name) + '</span>' +
+      (x.P != null ? '<b class="gk-p">' + fmt(x.P) + '<small>/' + esc(unit) + '</small></b>' : '') + '</button>'; }).join('') + '</div>';
+}
 // hàng nút đổi quà (chỉ khi đang có từ 2 cách)
 function altBtns(w, n) {
   const c = altCands(w, n); if (c.length < 2) return '';
-  const cur = altPick(w, n);
-  return '<div class="cf-row ok">✓ Chọn quà CTKM quý (chỉ một loại)</div><div class="cx-btns">' + c.map(x => '<button type="button" class="cxb gkb' + (cur && cur.gi === x.gi ? ' on' : '') + '" data-gk="' + w + ':' + x.gi + '">Tặng ' + x.k + ' ' + esc(altName(DW[w], x.gi)) + '</button>').join('') + '</div>';
+  const cur = altPick(w, n), d = DW[w];
+  return '<div class="cf-row ok">✓ Chọn quà CTKM quý (chỉ một loại)</div>' + gkCards(c.map(x => ({ attr: 'data-gk="' + w + ':' + x.gi + '"', name: 'Tặng ' + x.k + ' ' + altName(d, x.gi), P: gkPrice(d, n, x.gi), on: !!cur && cur.gi === x.gi })), pUnit(d));
 }
 function qtierAt(d, q) {
   if (!d._opt && ALT[d.w]) { const a = altPick(d.w, q); if (a && !a.base) return { f: a.f, opts: [{ gi: a.gi, n: 1 }] }; }
@@ -1810,8 +1834,8 @@ function finalLine(d0, n) {
     const tm = QTIER[d.w] && QTIER[d.w].tiers.find(x => !x.all && x.opts.length > 1), atTm = !!tm && qtierAt(d, n) === tm;
     if (go.length > 1 && (kind === 'money' || atTm)) {
       const k = atTm ? Math.floor(n / tm.f + 1e-9) : Math.floor(n * cNet(d) / d.e + 1e-9), sel = gkPick(d0) ? gkOf[d.w] : (atTm ? tm.opts[0].gi : (d.n > 0 ? (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi : undefined));
-      const bh = go.map(o => '<button type="button" class="cxb gkb' + (sel === o.gi ? ' on' : '') + '" data-gk="' + d.w + ':' + o.gi + '">' + (k > 0 ? 'Tặng ' + k * o.n + ' ' : '') + esc(o.same ? 'cùng loại' : giftName(GIFTS[o.gi].l).replace(/\s*\(.*$/, '')) + '</button>').join('');
-      rows.push('<div class="cf-row ' + (k > 0 ? 'ok' : 'mute') + '">' + (k > 0 ? '✓ ' : '') + 'Chọn quà CTKM quý (mỗi suất 1 quà)' + (k > 0 ? ': ' + k + ' suất' : ': chưa đủ mức') + '</div><div class="cx-btns">' + bh + '</div>');
+      const cards = gkCards(go.map(o => ({ attr: 'data-gk="' + d.w + ':' + o.gi + '"', name: (k > 0 ? 'Tặng ' + k * o.n + ' ' : '') + (o.same ? 'cùng loại' : niceName(giftName(GIFTS[o.gi].l))), P: k > 0 ? gkPrice(d0, n, o.gi) : null, on: sel === o.gi })), pUnit(d));
+      rows.push('<div class="cf-row ' + (k > 0 ? 'ok' : 'mute') + '">' + (k > 0 ? '✓ ' : '') + 'Chọn quà CTKM quý (mỗi suất 1 quà)' + (k > 0 ? ': ' + k + ' suất' : ': chưa đủ mức') + '</div>' + cards);
     } }
   if (!excl && ALT[d.w]) altRow = altBtns(d.w, n);
   const canPrice = !r.miss && r.P != null;
@@ -2228,10 +2252,8 @@ function thrLine(d0, n) {
   const go = kind === 'money' && !ALT[d.w] ? gOptsOf(d0) : [];
   if (go.length > 1) {
     const keep = gkOf[d.w], sel = keep != null ? keep : (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi;
-    const bs = go.map(o => { gkOf[d.w] = o.gi; const r = calcQuy(d0, need);
-      return '<button type="button" class="cxb gkb' + (sel === o.gi ? ' on' : '') + '" data-gk="' + d.w + ':' + o.gi + '">Tặng ' + o.n + ' ' + esc(o.same ? 'cùng loại' : giftName(GIFTS[o.gi].l).replace(/\s*\(.*$/, '')) + (!r.miss && r.P != null ? '<br><b>' + fmt(r.P) + '/' + esc(pUnit(d)) + '</b>' : '') + '</button>'; }).join('');
-    if (keep == null) delete gkOf[d.w]; else gkOf[d.w] = keep;
-    chon = '<div class="thr-chon">Mỗi suất được chọn 1 quà (giá cuối khi mua ' + need + ' ' + u + '):</div><div class="cx-btns">' + bs + '</div>';
+    chon = '<div class="thr-chon">Chọn 1 quà mỗi suất<small>giá/' + esc(pUnit(d)) + ' khi mua ' + need + ' ' + u + '</small></div>' +
+      gkCards(go.map(o => ({ attr: 'data-gk="' + d.w + ':' + o.gi + '"', name: (o.n > 1 ? o.n + ' × ' : '') + (o.same ? 'Cùng loại (' + niceName(d.t) + ')' : niceName(giftName(GIFTS[o.gi].l))), P: gkPrice(d0, need, o.gi), on: sel === o.gi })), pUnit(d));
   }
   /* tên nhóm đứng trước điều kiện, giống phần mềm công ty */
   const nhom = String(d.g || '').replace(/^\d+[A-Z]?\.\s*/, '').toUpperCase().replace(/^(?!NHÓM )/, 'NHÓM ');
