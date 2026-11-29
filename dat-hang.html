@@ -1055,6 +1055,13 @@ body{font-feature-settings:"tnum" 0}
 .cx-btns button.cxb.re{background:linear-gradient(180deg,#F4F9FF,#E3EFFD);border-color:#C5DBF5;box-shadow:0 3px 0 #C3D8F0}.cx-btns button.cxb.re .gk-p{color:#1D5FA8}
 .cx-btns button.cxb.on,.rs-opts button.rs-opt.on{border:2px solid #5B93D3}.cx-btns button.cxb.on .gk-n::before,.rs-opts button.rs-opt.on .gk-n::before{border:5px solid #2F74C0}
 .cx-btns button.cxb:disabled{opacity:.45;cursor:default}
+/* Phiếu tính khi số khách trả thấp hơn mốc (mẫu 1, 29/11/2026) */
+.moc{flex:none;border:1px solid #E6E8EF;border-radius:14px;background:#fff;padding:6px 12px 8px;color:#1E2A52;text-align:left}.altq .moc{margin:6px 0}
+.mc-l{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13px}.mc-l b{font-weight:700;white-space:nowrap}
+.mc-l.mut{color:#7A7F95}.mc-l.db{color:#A3154E}
+.mc-l.key{background:#E9F8F1;border:1.5px solid #8FD3B5;border-radius:10px;padding:7px 9px;margin:3px -4px;font-weight:700}.mc-l.key small{display:block;font-size:11.5px;font-weight:600;color:#0B6B4C}.mc-l.key b{color:#0B6B4C;font-size:16px}
+.mc-l.tot{border-top:1.5px dashed #D9DCE6;margin-top:3px;padding-top:8px;font-weight:700}.mc-l.tot b{font-size:20px}
+.ps-sum small.moc-ok{color:#0B6B4C;font-weight:700}
 
 </style>
 </head>
@@ -1575,7 +1582,9 @@ function psFoot(d, n) {
   const qN = both ? both.qN : r.N, qName = both ? both.qName : r.giftName;
   if (qN > 0) bits.push('tặng ' + qN + ' ' + niceName(qName));
   if (both) bits.push(both.sp.join(' + '));
-  return '<div class="ps-foot">' + hintHtml(d, n) + '<div class="ps-sum"><small>Đang đặt ' + n + ' ' + esc(d.u || 'sp') + (bits.length ? ' · ' + esc(bits.join(' + ')) : '') + '</small>' +
+  const moc = mocInfo(d, n);
+  return mocBox(d, n) + '<div class="ps-foot">' + hintHtml(d, n) + '<div class="ps-sum"><small>Đang đặt ' + n + ' ' + esc(d.u || 'sp') + (bits.length ? ' · ' + esc(bits.join(' + ')) : '') + '</small>' +
+    (moc ? '<small class="moc-ok">✓ ' + moc.ten + ' ' + fmt(Math.round(moc.net)) + ', đủ mốc ' + fmt(moc.thr) + '</small>' : '') +
     '<strong>' + (r.skip ? 'Xem ở Tính giá' : fmt(both ? both.pay : r.pay)) + '</strong></div><button type="button" class="ps-done" data-pclose="' + d.w + '">Xong</button></div>';
 }
 
@@ -1768,6 +1777,7 @@ function cfBlock(d, n) {
   return '<div class="cmini' + (finalMini.indexOf('class="bc"') >= 0 ? ' big' : '') + '"><div class="cm-t">' + finalMini + '</div>' +
     '<button type="button" class="cm-b" data-cfo="' + d.w + '" aria-expanded="' + open + '">' + (open ? 'Thu gọn ⌃' : 'Chi tiết ⌄') + '</button>' +
     '<button type="button" class="cm-x" data-rm="' + d.w + '" aria-label="Xóa số lượng ' + esc(shortName(d)) + '">×</button></div>' +
+    (mocBox(d, n) ? '<div class="altq">' + mocBox(d, n) + '</div>' : '') +
     (altRow ? '<div class="altq">' + altRow + '</div>' : '') +
     hintHtml(d, n) +
     '<div class="cfw"' + (open ? '' : ' hidden') + '>' + full + '</div>';
@@ -1954,7 +1964,7 @@ function nextHints(d0, n) {
       const more = x.giftName === r.giftName && x.N > r.N, first = !(r.N > 0);
       if (!(up || more || first)) continue;
       const lack = d.e > 0 && !t && !x.p550 ? d.e * (r.sq + 1) - n * cNet(d) : 0;
-      const head = lack > 0 ? 'Còn thiếu ' + fmt(lack) + ' (thêm ' + (q - n) + ' ' + u + ')' : 'Còn thiếu ' + (q - n) + ' ' + u + ' (đủ ' + q + ')';
+      const head = lack > 0 ? 'Còn thiếu ' + fmt(lack) + ' tiền tính quà (thêm ' + (q - n) + ' ' + u + ')' : 'Còn thiếu ' + (q - n) + ' ' + u + ' (đủ ' + q + ')';
       const tail = more && !first ? 'tặng thêm ' + what(x.N - r.N, x.giftName) : 'tặng ' + what(x.N, x.giftName) + (first ? '' : ' (thay ' + what(r.N, r.giftName) + ')');
       out.push(head + ' để được ' + tail);
       break;
@@ -1963,13 +1973,39 @@ function nextHints(d0, n) {
   if (both && both.n > 0 && both.p.F > 0) {
     const k = specTimes(d, both.p, n), thr = specMoney(both.p);
     let q = n + 1; while (q < n + 500 && specTimes(d, both.p, q) <= k) q++;
-    const head = thr > 0 ? 'Còn thiếu ' + fmt(thr * (k + 1) - n * cNet(d)) + ' (thêm ' + (q - n) + ' ' + u + ')' : 'Còn thiếu ' + (q - n) + ' ' + u + ' (đủ ' + q + ')';
+    const head = thr > 0 ? 'Còn thiếu ' + fmt(thr * (k + 1) - n * cNet(d)) + ' tiền tính quà (thêm ' + (q - n) + ' ' + u + ')' : 'Còn thiếu ' + (q - n) + ' ' + u + ' (đủ ' + q + ')';
     out.push(head + ' để được tặng thêm ' + what(Math.round(both.n / k), both.gift) + ' (CTKM đặc biệt)');
   }
   return out;
 }
 const hintHtml = (d, n) => nextHints(d, n).map(t => '<div class="nhint">' + esc(t) + '</div>').join('');
 
+/* Phiếu tính (người dùng chọn mẫu 1, tên "Tiền tính quà", 29/11/2026): CHỈ hiện khi đơn đã đạt mốc tiền (đo sau CK 1%) mà số khách trả lại THẤP HƠN mốc
+   (do trừ thêm CK đặc biệt / CK quý sau khi đạt mốc), tránh hiểu nhầm là chưa đủ. */
+function mocInfo(d0, n) {
+  if (!(n > 0)) return null;
+  const d = effOf(d0), r = calcQuy(d0, n);
+  if (r.skip || r.P == null) return null;
+  const both = bothCalc(d0, n), pay = both ? both.pay : r.pay, net = n * cNet(d), ths = [];
+  const khongQuy = !!(both && !both.p.stack);
+  if (!khongQuy && d.e > 0 && quyKind(d) === 'money') ths.push({ t: d.e, gN: both ? both.qN : r.N, g: both ? both.qName : r.giftName });
+  if (both && specMoney(both.p) > 0) ths.push({ t: specMoney(both.p), gN: both.n, g: both.gift });
+  const hit = ths.filter(x => net >= x.t - 1e-9 && pay < x.t - 0.5).sort((a, b) => b.t - a.t)[0];
+  return hit ? { d, n, both, pay, net, thr: hit.t, gN: hit.gN, g: hit.g, ten: hit.gN > 0 ? 'Tiền tính quà' : 'Tiền tính ưu đãi' } : null;
+}
+function mocBox(d0, n) {
+  const m = mocInfo(d0, n); if (!m) return '';
+  const d = m.d, u = esc(d.u || 'sp'), gross = n * d.c, R = Math.round, pct = v => +(v * 100).toFixed(2) + '%';
+  const giam = R(m.net) - R(m.pay), db = m.both && m.both.ckAmt > 0 ? Math.min(giam, R(m.both.ckAmt)) : 0, quy = giam - db;
+  const g = norm(m.g || ''), same = g && (g.includes(norm(d.b)) || norm(d.b).includes(g) || g.includes(norm(shortName(d))));
+  const qua = m.gN > 0 ? ' → tặng ' + m.gN + ' ' + (same ? u : esc(niceName(m.g))) : '';
+  const dong = (cls, a, b) => '<div class="mc-l ' + cls + '"><span>' + a + '</span><b>' + b + '</b></div>';
+  return '<div class="moc">' + dong('', 'Tiền hàng ' + n + ' × ' + fmt(d.c), fmt(R(gross))) + dong('mut', 'CK hóa đơn ' + pct(d.gp || 0), '−' + fmt(R(gross) - R(m.net))) +
+    dong('key', m.ten + '<small>✓ đủ mốc ' + fmt(m.thr) + qua + '</small>', fmt(R(m.net))) +
+    (quy > 1 ? dong('db', 'CK CTKM quý' + (d.h > 0 ? ' ' + pct(d.h) : ''), '−' + fmt(quy)) : '') +
+    (db > 0 ? dong('db', 'CK đặc biệt ' + pct(m.both.ck), '−' + fmt(db)) : '') +
+    dong('tot', 'Khách trả', fmt(R(m.pay))) + '</div>';
+}
 // Khung "ý 1" trên thẻ: một giá đã gộp, quà của từng chương trình, số nhận và tiền khách trả
 function bigCard(d, n, P, pay, units, qTxt, sTxt, head) {
   const u = esc(d.u || 'sp'), pu = esc(pUnit(d)), lu = listUnit(d), sv = lu - P, M = d.m || 1;
