@@ -1032,6 +1032,10 @@ body{font-feature-settings:"tnum" 0}
 /* 29/11/2026: dấu ":" sau mọi tiêu đề cam của phần Thông tin sản phẩm */
 .pi .pi-chip.a::after,.pi .pi-h::after{content:":"}
 .pi .pi-h{gap:0}
+/* 29/11/2026: tên nhóm và mô tả nằm thẳng một dòng chữ (cùng đường chân chữ), dài thì xuống dòng liền mạch */
+.pi .pi-chips{display:block;line-height:1.6}
+.pi .pi-chips .pi-chip{display:inline;line-height:inherit}
+.pi .pi-chips .pi-chip.a{margin-right:6px}
 
 </style>
 </head>
