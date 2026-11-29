@@ -1036,6 +1036,11 @@ body{font-feature-settings:"tnum" 0}
 .pi .pi-chips{display:block;line-height:1.6}
 .pi .pi-chips .pi-chip{display:inline;line-height:inherit}
 .pi .pi-chips .pi-chip.a{margin-right:6px}
+/* Thành phần chi tiết: thu gọn 3 dòng (29/11/2026) */
+.pi-ddw{font-size:13px;line-height:1.45}
+.pi-ddw.cut{max-height:4.35em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.pi-s.open .pi-ddw.cut{max-height:none;-webkit-mask-image:none;mask-image:none}
+.pi-ddb{display:block;min-height:40px;padding:0;border:0;background:none;color:#C2501F;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 
 </style>
 </head>
@@ -1601,6 +1606,8 @@ function dedupeInfo(html) {
   box.querySelectorAll('.pi-s.lu, .pi-s.cdn').forEach(sec => { const b = sec.querySelector('.pi-b'); if (!b || !b.textContent.trim()) sec.remove(); });
   return box.innerHTML;
 }
+/* Quy tắc 29/11/2026: "Thành phần chi tiết" mặc định thu gọn 3 dòng, có nút "Xem đầy đủ / Thu gọn"; danh sách ngắn (khoảng 3 dòng trở xuống) thì hiện hết, không có nút */
+const ddDai = ds => ds.reduce((n, d) => n + (d.ten ? 1 : 0) + String(d.text || '').split(String.fromCharCode(10)).reduce((m, l) => m + Math.ceil(l.length / 48), 0), 0) > 3;
 function infoBlock(x) {
   const NL = String.fromCharCode(10);
   const t = x.tp || {};
@@ -1679,7 +1686,7 @@ function infoBlock(x) {
   const code = rowOf('Mã sản phẩm'), luu = arr(rowOf('Lưu ý')).filter(l => !/^cách dùng\s*:/i.test(l)).join(NL), chd = rowOf('Chỉ định'), ccd = rowOf('Chống chỉ định'), bq = rowOf('Bảo quản');
   return dedupeInfo('<div class="thr ti pi"><div class="pi-top"><div><div class="pi-chips">' + chips + '</div></div></div>' +
     sec('tp', '🧪', 'Thành phần chính', pills() + (t.ghi_chu_tpc ? '<div class="pi-sl">' + esc(t.ghi_chu_tpc) + '</div>' : '')) +
-    (t.day_du && t.day_du.length ? sec('dd', '🧾', 'Thành phần chi tiết', '<div class="pi-b">' + t.day_du.map(x => (x.ten ? '<div class="pi-dd-t">' + esc(x.ten) + '</div>' : '') + '<div class="pi-dd">' + arr(x.text).map(esc).join('<br>') + '</div>').join('') + '<div class="pi-sl">Theo ' + esc(t.day_du[0].nguon || 'trang sản phẩm rohto.com.vn') + '</div></div>') : '') +
+    (t.day_du && t.day_du.length ? sec('dd', '🧾', 'Thành phần chi tiết', '<div class="pi-b"><div class="pi-ddw' + (ddDai(t.day_du) ? ' cut' : '') + '">' + t.day_du.map(x => (x.ten ? '<div class="pi-dd-t">' + esc(x.ten) + '</div>' : '') + '<div class="pi-dd">' + arr(x.text).map(esc).join('<br>') + '</div>').join('') + '</div>' + (ddDai(t.day_du) ? '<button type="button" class="pi-ddb" aria-expanded="false">Xem đầy đủ ⌄</button>' : '') + '<div class="pi-sl">Theo ' + esc(t.day_du[0].nguon || 'trang sản phẩm rohto.com.vn') + '</div></div>') : '') +
     (x.khong && x.khong.ds && x.khong.ds.length ? sec('kh', '🚫', x.khong.ghi_so ? 'Công thức ' + x.khong.so + ' KHÔNG' : 'Không chứa',
       '<div class="pi-b"><div class="pi-kh">' + x.khong.ds.map(d => '<span>Không ' + esc(String(d).charAt(0).toLowerCase() + String(d).slice(1)) + '</span>').join('') + '</div>' +
       (x.khong.ghi_chu ? '<div class="pi-sl">' + esc(x.khong.ghi_chu) + '</div>' : '') + '<div class="pi-sl">Nguồn: ' + esc(x.khong.nguon || '') + '</div></div>') : '') +
@@ -3265,6 +3272,12 @@ function setQty(w, n) {
 document.addEventListener('click', e => {
   const t = e.target;
   const b = t.closest('button');
+  if (b && b.classList.contains('pi-ddb')) {   // mở / thu gọn Thành phần chi tiết, không vẽ lại thẻ
+    const open = b.closest('.pi-s').classList.toggle('open');
+    b.textContent = open ? 'Thu gọn ⌃' : 'Xem đầy đủ ⌄'; b.setAttribute('aria-expanded', open);
+    if (!open && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' });
+    return;
+  }
   if (!b) {
     const bar = t.closest('#mCart');
     if (bar) { openSheet(true); return; }
