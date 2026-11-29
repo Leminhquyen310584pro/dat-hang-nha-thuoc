@@ -1540,7 +1540,9 @@ function card(d) {
   const rules = rulesOf(d);
   if (rules.length) detail += '<div class="rules"><b>Điều kiện chương trình</b>' + rules.map(r => '<div>• ' + esc(r) + '</div>').join('') + '</div>';
   if (!detail) detail = '<div>Không có khuyến mãi</div>';
-  const spec = d.q && d.q !== '—' ? esc(d.q) : '';   // quy cách (chai 400ml, tuýp 50g…); không có thì bỏ dòng, giá đã nằm bên phải
+  /* quy cách dưới tên: bỏ khi chỉ lặp đơn vị ("bộ" đã có ở "/bộ") hoặc tên đã ghi y như vậy (29/11/2026); "chai 400ml", "Hộp 10" còn thông tin thì giữ */
+  const nzq = t => String(t).normalize('NFC').toLowerCase().trim();
+  const spec = d.q && d.q !== '—' && nzq(d.q) !== nzq(d.u || '') && !nzq(shortName(d)).includes(nzq(d.q)) ? esc(d.q) : '';
   return '<article class="card' + (n > 0 ? ' in' : '') + (popen.has(d.w) ? ' po' : '') + '" data-w="' + d.w + '">' +
     '<div class="crow">' +
       '<div class="cname"><div class="nm">' + esc(shortName(d)) + '</div>' + (spec ? '<div class="spec">' + spec + '</div>' : '') +
