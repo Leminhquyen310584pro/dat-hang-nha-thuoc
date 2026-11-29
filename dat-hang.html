@@ -294,9 +294,6 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .rs-row,.rs-line,.rs-total{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
 .rs-gift{padding:6px 10px;margin:4px 0;border-radius:10px;background:var(--quy-soft);color:var(--quy-ink);font-size:13px}
 .rs-gift small{color:var(--muted);font-weight:500}
-.rs-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.rs-opt{border:1px solid var(--quy);background:var(--surface);color:var(--quy-ink);border-radius:999px;font-size:12px;font-weight:700;padding:5px 10px;min-height:32px;cursor:pointer;font-family:inherit}
-.rs-opt.on{background:var(--quy);color:#fff}
 .rs-none{font-size:12.5px;color:var(--muted);padding:6px 0}
 .rs-lines{margin-top:6px;border-top:1px dashed var(--line);padding-top:4px}
 .rs-lh{font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:2px 0 2px}
@@ -1043,15 +1040,15 @@ body{font-feature-settings:"tnum" 0}
 .pi-s.open .pi-clip.cut{max-height:none;-webkit-mask-image:none;mask-image:none}
 .pi-ddb{display:block;min-height:40px;padding:0;border:0;background:none;color:#C2501F;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .thr-chon{margin:12px 0 0;font-size:14px;font-weight:700;color:#1E2A52}.thr-chon small{display:block;font-size:12px;font-weight:500;color:#7A7F95}
-/* Ô chọn quà: hai cột, khối nổi, đang chọn nền xanh đen (29/11/2026) */
-.cx-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 10px;margin:12px 0 14px}
-.cx-btns>.cxb:last-child:nth-child(odd){grid-column:1/-1}
-.cx-btns button.cxb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:12px 6px 9px;border:1px solid #F0DFD4;border-radius:14px;background:linear-gradient(180deg,#fff,#FFF6F1);box-shadow:0 4px 0 #E8D5C8;color:#1E2A52;font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:center;white-space:normal;cursor:pointer}
+/* Ô chọn quà - mẫu 4 (người dùng chọn 29/11/2026): hai cột, nút tròn ở trên, quà rẻ nhất nền xanh trời nhẹ + chữ "Rẻ nhất" dưới giá; dùng cho CTKM quý và đặc biệt */
+.cx-btns,.rs-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;margin:10px 0 14px}
+.cx-btns>.cxb:last-child:nth-child(odd),.rs-opts>.rs-opt:last-child:nth-child(odd){grid-column:1/-1}
+.cx-btns button.cxb,.rs-opts button.rs-opt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:32px 6px 9px;border:2px solid #F0DFD4;border-radius:15px;background:linear-gradient(180deg,#fff,#FFF6F1);box-shadow:0 4px 0 #E8D5C8;color:#1E2A52;font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;text-align:center;white-space:normal;cursor:pointer}
+.cx-btns button.cxb::before,.rs-opts button.rs-opt::before{content:"";position:absolute;top:8px;left:50%;margin-left:-9px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid #9DBBE0;background:#fff}
 .cx-btns .gk-p{font-size:18px;font-weight:700;color:#C2501F;white-space:nowrap;font-variant-numeric:tabular-nums}.cx-btns .gk-p small{font-size:11px;font-weight:600;opacity:.75}
-.cx-btns button.cxb.re .gk-p{color:#0B7A55}
-.cx-btns .gk-re{position:absolute;top:-9px;left:50%;transform:translateX(-50%);text-decoration:none;background:#0B7A55;color:#fff;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
-/* ô đang chọn trông giống hệt ô thường (người dùng 29/11/2026: bỏ nền màu), chỉ thêm dấu ✓ nhỏ để biết đang chọn quà nào */
-.cx-btns button.cxb.on:after{content:"✓";position:absolute;top:5px;right:8px;color:#0B7A55;font-size:14px;font-weight:800}
+.cx-btns button.cxb.re{background:linear-gradient(180deg,#F4F9FF,#E3EFFD);border-color:#C5DBF5;box-shadow:0 4px 0 #C3D8F0}.cx-btns button.cxb.re .gk-p{color:#1D5FA8}
+.cx-btns .gk-re{order:3;text-decoration:none;background:#fff;color:#1D5FA8;font-size:11px;font-weight:700;padding:1px 10px;border-radius:99px;white-space:nowrap}
+.cx-btns button.cxb.on,.rs-opts button.rs-opt.on{border-color:#5B93D3}.cx-btns button.cxb.on::before,.rs-opts button.rs-opt.on::before{border:6px solid #2F74C0}
 .cx-btns button.cxb:disabled{opacity:.45;cursor:default}
 
 </style>
