@@ -1138,9 +1138,10 @@ body{font-feature-settings:"tnum" 0}
 #cart .cart-lines{gap:0;max-height:none;overflow:visible}
 #cart .cline{grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:6px 0 9px;border-bottom:1px solid var(--line);background:#fff}
 #cart .cline .n1{font-size:14px;font-weight:600}
-#cart .cline .n2{grid-column:1;font-size:12px;color:var(--muted)}
+#cart .cline .n2{grid-column:1;font-size:13px;color:var(--muted)}
+#cart .cline .pd-gc{font-weight:600;color:var(--ink);white-space:nowrap}
 #cart .cline .amt{grid-column:2;font-size:14px;font-weight:700;align-self:end}
-#cart .pd-more-b{grid-column:2;justify-self:end;border:0;background:transparent;color:var(--muted);width:44px;height:34px;padding:0;text-align:right;font-size:18px;font-family:inherit;cursor:pointer}
+#cart .pd-more-b{grid-column:2;justify-self:end;border:0;background:transparent;color:var(--muted);width:44px;height:44px;margin:-5px 0;padding:0;text-align:right;font-size:18px;font-family:inherit;cursor:pointer}
 #cart .pd-ck{font-style:normal;font-weight:600;color:var(--pd-red);white-space:nowrap}
 #cart .pd-na{font-weight:400;font-size:12px;color:var(--muted)}
 #cart .cline .gift{color:var(--ink);margin-top:2px}
@@ -1194,6 +1195,8 @@ body{font-feature-settings:"tnum" 0}
 .stepnav.pd-on button[data-st="pick"] b::before{content:"1. "}
 .stepnav.pd-on button[data-st="qty"] b::before{content:"2. "}
 .stepnav.pd-on button[data-st="cart"] b::before{content:"3. "}
+/* dễ đọc (30/11): chữ dưới thanh 3 bước */
+.stepnav button span{font-size:12.5px}
 
 </style>
 </head>
@@ -3461,6 +3464,7 @@ function renderCart() {
   const lines = [], byBrand = new Map(), gifts = new Map(), giftWarn = [];
   const addGift = (n, name) => { if (!(n > 0) || !name) return; const label = capFirst(zaloName(name).replace('Không Màu', 'không màu').replace(/ Thường$/, ' thường')), k = norm(label); const g = gifts.get(k) || { n: 0, name: label }; g.n += n; gifts.set(k, g); };
   const addGiftTxt = t => { const m = /^(\d+)\s+(.+)$/.exec(t); if (m) addGift(+m[1], m[2]); };
+  const gc = (P, d) => '<span class="pd-gc">giá cuối ' + fmt(P) + '/' + esc(pUnit(d)) + '</span>';
   const more = d => '<button type="button" class="pd-more-b" data-more="1" aria-label="Sửa hoặc xóa ' + esc(d) + '">⋯</button>';
   const addLine = (d, html) => { const k = brandLabel(d); if (!byBrand.has(k)) byBrand.set(k, []);
     /* vuốt dòng sang trái (mẫu 24) hoặc bấm ⋯ để hiện Sửa / Xóa */
@@ -3483,7 +3487,7 @@ function renderCart() {
     const cl = MC.claim.get(d.w), qtyTxt = n + ' ' + esc(d.u || 'sp') + esc(varSuffix(d));
     if (cl) {   // sản phẩm thuộc đơn hỗn hợp đang dùng: giá theo đơn hỗn hợp
       gross += cl.line.gross; pay += cl.line.L;
-      addLine(d, cline(esc(shortName(d)) + ' <i class="mxtag d">Đơn hỗn hợp</i>', qtyTxt + (cl.line.P != null ? ', giá cuối ' + fmt(cl.line.P) + '/' + esc(pUnit(d)) : ''), fmt(cl.line.L)));
+      addLine(d, cline(esc(shortName(d)) + ' <i class="mxtag d">Đơn hỗn hợp</i>', qtyTxt + (cl.line.P != null ? ', ' + gc(cl.line.P, d) : ''), fmt(cl.line.L)));
       return;
     }
     const r = calcQuy(d, n);
@@ -3510,7 +3514,7 @@ function renderCart() {
       else g += note('', esc(capFirst(t)) + ' (' + esc(both.name) + ')');
     });
     if (progOf[d.w] && progOf[d.w] !== 'q' && !(both && progOf[d.w] === both.name)) g += note(' spec', 'Đơn theo CTKM đặc biệt: ' + esc(progOf[d.w]) + ' · chưa đủ mức nên giá chưa gồm ưu đãi chương trình này');
-    addLine(d, cline(esc(shortName(d)), qtyTxt + (shownP != null ? ', giá cuối ' + fmt(shownP) + '/' + esc(pUnit(d)) : '') + ck, fmt(linePay), g));
+    addLine(d, cline(esc(shortName(d)), qtyTxt + (shownP != null ? ', ' + gc(shownP, d) : '') + ck, fmt(linePay), g));
   });
   Object.keys(packOf).forEach(t => {
     const r = packCalc(t, packOf[t]); if (!r) return;
