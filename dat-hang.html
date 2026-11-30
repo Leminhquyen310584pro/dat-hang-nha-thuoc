@@ -1072,6 +1072,29 @@ body{font-feature-settings:"tnum" 0}
 .tbl.gop small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);white-space:nowrap}
 .tbl.gop .thrbtn.chip.rowb.on small{color:#08432E}
 .tbl.gop .thrbtn.chip.rowb.on .tb-q{width:36px;height:36px}
+/* Khung đầu trang gọn, liền với ô tìm kiếm (người dùng chốt mẫu 4, 30/11/2026). Ô tìm kiếm nằm trong .searchbar (dính trên cùng khi cuộn) nhưng cùng nền xanh nên nhìn liền một khối */
+.hero{display:flex;grid-template-columns:none;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px 2px;border-radius:16px 16px 0 0;box-shadow:none}
+.hero .hero-logo{flex:none;width:38px;height:38px;border-radius:10px;box-shadow:none}
+.hero .hero-t{flex:1;min-width:0}
+.hero h1{font-size:17px;line-height:1.15;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.hero .ver{font-size:11px;padding:1px 7px}
+.hero-sub{margin:1px 0 0;font-size:10.5px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .hero-sum{flex:none;grid-column:auto;align-items:flex-end;gap:0;padding:0;line-height:1.1}
+.hero .hero-sum small{font-size:10.5px}
+.hero .hero-sum b{font-size:20px;white-space:nowrap}
+@media (max-width:380px){.hero{padding:10px 12px 2px;gap:8px}.hero h1{font-size:16px}.hero .hero-logo{width:36px;height:36px}.hero .hero-sum b{font-size:18px}}
+.searchbar{padding-top:0}
+.searchbar .tim{background:#1D2B53;border-radius:0 0 16px 16px;padding:8px 12px 12px;box-shadow:0 8px 18px rgba(29,43,83,.18)}
+.searchbar .tim .search{border:0;box-shadow:none;border-radius:11px;min-height:42px}
+/* Ngăn khuyến mãi cao 94% màn hình, tên sản phẩm và ba nút đứng yên khi cuộn (người dùng chốt phương án B, 30/11/2026) */
+.ps-card{height:94vh;height:94dvh;max-height:94vh;max-height:94dvh;padding-top:0;gap:8px}
+.ps-card>*{flex-shrink:0}
+.ps-top{position:sticky;top:0;z-index:5;background:var(--surface);margin:0 -14px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.ps-top .ps-h{align-items:center}
+.ps-top .ps-t b{font-size:15px}.ps-top .ps-t span{font-size:12px}.ps-top .ps-x{width:34px;height:34px}
+.ps-top .ctabs{padding:6px 0 7px;margin:0}
+.ps-top .ctabs.mt .tagbtn.tg{min-height:32px;padding-top:5px;padding-bottom:5px}
+@media (min-width:1024px){.ps-card{height:auto;max-height:84vh;max-height:84dvh}}
 
 </style>
 </head>
@@ -1080,17 +1103,16 @@ body{font-feature-settings:"tnum" 0}
   <header class="hero">
     <div class="hero-logo" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#FFFFFF"/><path d="M58.76 57.26 69.78 78H51.92L43.14 59.93H37.23V78H21.32V28.46H51.63Q56.96 28.46 60.74 30.52Q64.52 32.57 66.43 36.06Q68.34 39.55 68.34 43.66Q68.34 48.19 65.89 51.86Q63.44 55.54 58.76 57.26ZM47.67 39.77H37.23V48.91H47.67Q49.54 48.91 50.84 47.58Q52.14 46.25 52.14 44.3Q52.14 42.36 50.84 41.06Q49.54 39.77 47.67 39.77Z" fill="#1D2B53"/><circle cx="72" cy="26" r="16" fill="#F26B3A" stroke="#FFFFFF" stroke-width="3"/><g transform="translate(72 26) scale(0.9412) translate(-68 -64)"><path d="M58 58h3.5l3 11h11l2.5-8H62" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="73" r="2.3" fill="#fff"/><circle cx="75" cy="73" r="2.3" fill="#fff"/></g></svg></div>
     <div class="hero-t">
-      <p class="hero-k">ROHTO MENTHOLATUM · NHÀ THUỐC</p>
       <h1>App đặt hàng <span class="ver">2.0</span></h1>
+      <p class="hero-sub">Giá <span id="upd"></span> · đến 31/12</p>
     </div>
-    <div class="hero-sum"><small>Tổng thanh toán · <span id="heroCnt">đơn trống</span></small><b id="heroPay">0đ</b></div>
-    <div class="hero-meta"><div><small>Hiệu lực</small><b>01/10 – 31/12/2026</b></div><div><small>Cập nhật bảng giá</small><b id="upd"></b></div></div>
+    <div class="hero-sum"><small id="heroCnt">Đơn trống</small><b id="heroPay">0đ</b></div>
   </header>
 
   <div class="searchbar">
-    <label class="search"><span class="ico" aria-hidden="true">⌕</span>
+    <div class="tim"><label class="search"><span class="ico" aria-hidden="true">⌕</span>
       <input id="q" type="search" placeholder="Tìm sản phẩm hoặc nhóm…" autocomplete="off" aria-label="Tìm sản phẩm">
-    </label>
+    </label></div>
     <div class="vseg" role="group" aria-label="Cách xem">
       <button type="button" class="on" data-v="brand" aria-pressed="true">Theo nhãn hàng</button>
       <button type="button" data-v="prog" aria-pressed="false">Theo chương trình <i id="vExp" class="vexp" hidden></i></button>
@@ -1584,8 +1606,8 @@ function card(d) {
     /* Ý 1 (người dùng chọn 19/11/2026): mỗi thẻ chỉ một dòng nhỏ "● Quý · ● 2 đặc biệt ›"; chi tiết khuyến mãi nằm trong ngăn trượt từ dưới lên (cùng nội dung cũ, chỉ đổi cách hiển thị) */
     (badges.length ? '<button type="button" class="pline" data-popen="' + d.w + '"' + (popen.has(d.w) ? ' aria-expanded="true"' : '') + '>' +
       (kindQ ? '<span class="pl q">Quý</span>' : (d.h > 0 ? '<span class="pl q">CK quý</span>' : '')) + (nSp ? '<span class="pl s">' + (nSp > 1 ? nSp + ' đặc biệt' : 'Đặc biệt') + '</span>' : '') + (info ? '<span class="pl i">Thông tin sản phẩm</span>' : '') + '<i aria-hidden="true">›</i></button>' : '') +
-    '<div class="psheet"><div class="ps-card"><div class="ps-h"><div class="ps-t"><b>' + esc(shortName(d)) + '</b><span>' + fmt(d.c) + '/' + esc(d.u || 'sp') + '</span></div><button type="button" class="ps-x" data-pclose="' + d.w + '" aria-label="Đóng">✕</button></div>' +
-    (badges.length ? '<div class="ctabs' + (multi ? ' mt' : '') + '">' + badges.join('') + '</div>' : '') +
+    '<div class="psheet"><div class="ps-card"><div class="ps-top"><div class="ps-h"><div class="ps-t"><b>' + esc(shortName(d)) + '</b><span>' + fmt(d.c) + '/' + esc(d.u || 'sp') + '</span></div><button type="button" class="ps-x" data-pclose="' + d.w + '" aria-label="Đóng">✕</button></div>' +
+    (badges.length ? '<div class="ctabs' + (multi ? ' mt' : '') + '">' + badges.join('') + '</div>' : '') + '</div>' +
     (showQ ? thrLine(d, n) : '') + (showS ? specialLines(d) : '') + (showI ? infoBlock(info) : '') +
     '<div class="cdetail" hidden>' + detail + '</div>' + (n > 0 && popen.has(d.w) ? psFoot(d, n) : '') + '</div></div>' +
   '</article>';
@@ -3359,7 +3381,7 @@ function renderCart() {
   $('cartTot').textContent = cnt > 0 ? cnt + ' sản phẩm · ' + fmt(pay) : '';
   $('mPay').textContent = fmt(pay);
   $('heroPay').textContent = fmt(pay);
-  $('heroCnt').textContent = cnt > 0 ? cnt + ' sản phẩm' : 'đơn trống';
+  $('heroCnt').textContent = cnt > 0 ? cnt + ' sản phẩm' : 'Đơn trống';
   $('copy').disabled = cnt === 0;
   renderQty();
   let note = '';
