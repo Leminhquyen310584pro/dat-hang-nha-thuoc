@@ -1103,6 +1103,18 @@ body{font-feature-settings:"tnum" 0}
 #cart .cart-head h2{min-width:0}
 #cart .cart-head .cart-tot{display:block;margin:2px 0 0;white-space:nowrap}
 #cart .cart-acts{flex:none}#cart .cart-acts .ghost{white-space:nowrap}
+/* Đáy ngăn khuyến mãi gọn một hàng (người dùng duyệt mẫu 30/11/2026) */
+.ps-card .ps-foot{flex-wrap:wrap;gap:6px;padding:6px 0 8px}
+.ps-foot .nhint.gon{width:100%;flex-basis:100%;display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px 2px 10px;font-size:12px}
+.ps-foot .nhint.gon::before{content:"＋";flex:none}
+.nhint.gon .nh-s,.nhint.gon .nh-f{flex:1;min-width:0}
+.nhint.gon .nh-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhint.gon .nh-f{display:none}.nhint.gon.mo .nh-s{display:none}.nhint.gon.mo .nh-f{display:block;padding:4px 0}
+.nhint.gon .nh-b{flex:none;border:0;background:none;color:inherit;font-family:inherit;font-size:12px;font-weight:700;min-height:32px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.ps-foot .ps-sum{flex:1;min-width:0}
+.ps-foot .ps-sum small.ps-l{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-foot .ps-sum strong{display:block;font-size:20px;line-height:1.15}
+.ps-foot .ps-done{flex:none;min-height:44px;padding:0 26px}
 
 </style>
 </head>
@@ -1621,17 +1633,27 @@ function card(d) {
   '</article>';
 }
 
-// Thanh đáy của ngăn khuyến mãi khi sản phẩm đã có số lượng: đang đặt bao nhiêu, quà gì, khách trả (đúng số của phiếu Đơn hàng) và nút "Xong"
+// Thanh đáy của ngăn khuyến mãi khi sản phẩm đã có số lượng (gọn một hàng, người dùng duyệt mẫu 30/11/2026): dòng nhắc rút còn MỘT dòng, bấm "Xem" đọc đủ;
+// "N đơn vị · nhận U · khách trả" + số tiền bên trái, nút "Xong" bên phải. CK và tên quà đã thấy ở dòng đang chọn của bảng.
+const shortHint = t => t.replace(/^Còn thiếu (.+?đ) tiền tính quà \(thêm (.+?)\) để được /, 'Thêm $2 ($1) được ').replace(/^Còn thiếu (.+?) \(đủ \d+\) để được /, 'Thêm $1 được ');
+const psHints = (d, n) => nextHints(d, n).map(t => '<div class="nhint gon"><span class="nh-s">' + esc(shortHint(t)) + '</span><span class="nh-f">' + esc(t) + '</span><button type="button" class="nh-b" aria-expanded="false">Xem ⌄</button></div>').join('');
 function psFoot(d, n) {
-  const r = calcQuy(d, n), both = r.skip ? null : bothCalc(d, n), bits = [];
-  const qN = both ? both.qN : r.N, qName = both ? both.qName : r.giftName;
-  if (qN > 0) bits.push('tặng ' + qN + ' ' + niceName(qName));
-  if (both) bits.push(both.sp.join(' + '));
+  const r = calcQuy(d, n), both = r.skip ? null : bothCalc(d, n);
+  const qN = both ? both.qN : r.N, qName = both ? both.qName : r.giftName, units = both ? both.units : r.units;
+  const bits = [n + ' ' + (d.u || 'sp')];
+  if (!r.skip && units > n) bits.push('nhận ' + units);
+  else if (qN > 0) bits.push('tặng ' + qN + ' ' + niceName(qName));
+  else if (both && both.sp.some(t => /tặng/.test(t))) bits.push(both.sp.filter(t => /tặng/.test(t)).join(' + '));
   const moc = mocInfo(d, n);
-  return mocBox(d, n) + '<div class="ps-foot">' + hintHtml(d, n) + '<div class="ps-sum"><small>Đang đặt ' + n + ' ' + esc(d.u || 'sp') + (bits.length ? ' · ' + esc(bits.join(' + ')) : '') + '</small>' +
+  return mocBox(d, n) + '<div class="ps-foot">' + psHints(d, n) + '<div class="ps-sum"><small class="ps-l">' + esc(bits.join(' · ') + ' · khách trả') + '</small>' +
     (moc ? '<small class="moc-ok">✓ ' + moc.ten + ' ' + fmt(Math.round(moc.net)) + ', đủ mốc ' + fmt(moc.thr) + '</small>' : '') +
     '<strong>' + (r.skip ? 'Xem ở Tính giá' : fmt(both ? both.pay : r.pay)) + '</strong></div><button type="button" class="ps-done" data-pclose="' + d.w + '">Xong</button></div>';
 }
+document.addEventListener('click', e => {   // "Xem" / "Thu gọn" dòng nhắc ở đáy ngăn
+  const b = e.target.closest && e.target.closest('.nh-b'); if (!b) return;
+  const open = b.parentElement.classList.toggle('mo');
+  b.setAttribute('aria-expanded', open); b.textContent = open ? 'Thu gọn ⌃' : 'Xem ⌄';
+});
 
 // Tab "Thông tin sản phẩm" (22/11/2026): bảng như tài liệu đào tạo (hàm lượng, phân loại, công dụng, đối tượng, liều dùng, hướng dẫn) + thành phần
 /* 24/11/2026: tên IN HOA trong dữ liệu -> chữ hoa đầu từ (giữ các từ viết tắt) cho trang thông tin */
