@@ -1095,6 +1095,14 @@ body{font-feature-settings:"tnum" 0}
 .ps-top .ctabs{padding:6px 0 7px;margin:0}
 .ps-top .ctabs.mt .tagbtn.tg{min-height:32px;padding-top:5px;padding-bottom:5px}
 @media (min-width:1024px){.ps-card{height:auto;max-height:84vh;max-height:84dvh}}
+/* Soát giao diện 30/11/2026: nút xóa dòng đơn hàng to, tách khỏi số tiền; đầu ngăn Đơn hàng không rớt dòng */
+.cline{padding-right:52px}
+.cline .rm{width:40px;height:40px;top:6px;font-size:22px}
+.cline.mxg{padding-right:58px}.cline.mxg .rm{top:8px;right:8px}
+#cart .cart-head{gap:8px}
+#cart .cart-head h2{min-width:0}
+#cart .cart-head .cart-tot{display:block;margin:2px 0 0;white-space:nowrap}
+#cart .cart-acts{flex:none}#cart .cart-acts .ghost{white-space:nowrap}
 
 </style>
 </head>
@@ -1708,7 +1716,23 @@ function thuGon(sec) {
   }
   duoi.forEach(e => b.appendChild(e));
 }
+/* Ghi chú NỘI BỘ không hiện trên App vì có thể đưa máy cho khách xem (người dùng chốt 30/11/2026, soát giao diện): câu "LỆCH: …", "đã chốt …", "người dùng gửi/xác nhận".
+   Chỉ lọc lúc HIỂN THỊ; dữ liệu và kho Obsidian giữ nguyên. "chưa đối chiếu bao bì" và phần diễn giải vẫn hiện như đã chốt trước. */
+function boNoiBo(x) {
+  const loc = t => t
+    .replace(/\s*\(đã chốt[^)]*\)/gi, '')
+    .replace(/,\s*người dùng xác nhận[^)]*(?=\))/gi, '')
+    .replace(/ĐÃ CHỐT \d\d\/\d\d\/\d{4} theo ảnh bao bì người dùng gửi:/g, 'Theo ảnh bao bì:')
+    .replace(/\s*\(ảnh người dùng gửi[^)]*\)/gi, '')
+    .replace(/\s*do người dùng gửi( \d\d\/\d\d\/\d{4})?/gi, '')
+    .replace(/\s*\(trang (Watsons|Hasaki) ghi[^)]*\)/g, '');
+  const di = v => typeof v === 'string' ? loc(v) : Array.isArray(v) ? v.map(di) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, y]) => [k, di(y)])) : v;
+  const y = di(x);
+  if (y.khong && /^LỆCH/.test(y.khong.ghi_chu || '')) delete y.khong.ghi_chu;
+  return y;
+}
 function infoBlock(x) {
+  x = boNoiBo(x);
   const NL = String.fromCharCode(10);
   const t = x.tp || {};
   const arr = v => String(v || '').split(NL).map(s => s.trim()).filter(Boolean);
