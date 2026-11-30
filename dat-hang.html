@@ -1098,17 +1098,16 @@ body{font-feature-settings:"tnum" 0}
 /* Máy tính kiểu iPhone (30/11/2026) */
 .stepnav .mt-tab i{background:#FF9406;border-color:#FF9406;color:#fff}
 html.mt-on{overflow:hidden}
-.mt{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;--k:min(calc((100vw - 65px) / 4),calc((100vh - 270px) / 5.5),84px);--k:min(calc((100vw - 65px) / 4),calc((100dvh - 270px) / 5.5),84px)}
+.mt{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;--k:min(calc((100vw - 65px) / 4),calc((100vh - 224px) / 5.5),84px);--k:min(calc((100vw - 65px) / 4),calc((100dvh - 224px) / 5.5),84px)}
 .mt[hidden],.mt [hidden]{display:none!important}
-.mt button{font-family:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.mt-top,.mt-man,.mt-nhanh{width:100%;max-width:372px}
-.mt-top{display:flex;justify-content:space-between;align-items:center}.mt-top span{font-size:13px;color:#8e8e93;font-weight:600}
+.mt,.mt button{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
+.mt button{color:#fff;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mt-top,.mt-man{width:100%;max-width:372px}
+.mt-top{display:flex;justify-content:space-between;align-items:center}
 .mt .mt-tron{width:40px;height:40px;border-radius:50%;background:#1f1f1f;display:flex;align-items:center;justify-content:center;font-size:17px}
 .mt-man{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;overflow:hidden;touch-action:pan-y;padding:0 4px}
 .mt-bt{max-width:100%;font-size:24px;color:#8e8e93;text-align:right;word-break:break-all;min-height:30px}
 .mt-kq{width:100%;text-align:right;white-space:nowrap;overflow:hidden;font-size:64px;line-height:1.15}
-.mt-nhanh{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mt .mt-nhanh button{background:#1c1c1e;border:1px solid #333;border-radius:99px;min-height:36px;font-size:12.5px;font-weight:600;color:#ffb44d}
 .mt-phim{display:grid;grid-template-columns:repeat(4,var(--k));grid-auto-rows:var(--k);gap:11px}
 .mt .mt-phim button{border-radius:50%;background:#333;font-size:calc(var(--k) * .4);display:flex;align-items:center;justify-content:center;padding:0}
 .mt .mt-phim button.x{background:#5f5f5f;font-size:calc(var(--k) * .34)}
@@ -1194,9 +1193,8 @@ html.mt-on{overflow:hidden}
   </div>
 </aside>
 <section id="calc" class="mt" role="dialog" aria-label="Máy tính" hidden>
-  <div class="mt-top"><button type="button" class="mt-tron" data-mt="hist" aria-label="Lịch sử phép tính"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5H8"/></svg></button><span>Máy tính</span><button type="button" class="mt-tron" data-mt="close" aria-label="Đóng máy tính">✕</button></div>
+  <div class="mt-top"><button type="button" class="mt-tron" data-mt="hist" aria-label="Lịch sử phép tính"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5H8"/></svg></button><button type="button" class="mt-tron" data-mt="close" aria-label="Đóng máy tính">✕</button></div>
   <div class="mt-man"><div class="mt-bt"></div><div class="mt-kq" aria-live="polite">0</div></div>
-  <div class="mt-nhanh"><button type="button" data-mt="total">Lấy tổng đơn</button><button type="button" data-mt="ck1">Trừ CK 1%</button><button type="button" data-mt="copy">Sao chép</button></div>
   <div class="mt-phim"><button type="button" class="x" data-k="back" aria-label="Xóa một số"><svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h17a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H10L2 12z"/><path d="M15 8.5l7 7M22 8.5l-7 7"/></svg></button><button type="button" class="x" data-k="ac">AC</button><button type="button" class="x" data-k="pct">%</button><button type="button" class="o" data-k="/" aria-label="Chia">÷</button><button type="button" class="" data-k="7">7</button><button type="button" class="" data-k="8">8</button><button type="button" class="" data-k="9">9</button><button type="button" class="o" data-k="*" aria-label="Nhân">×</button><button type="button" class="" data-k="4">4</button><button type="button" class="" data-k="5">5</button><button type="button" class="" data-k="6">6</button><button type="button" class="o" data-k="-" aria-label="Trừ">−</button><button type="button" class="" data-k="1">1</button><button type="button" class="" data-k="2">2</button><button type="button" class="" data-k="3">3</button><button type="button" class="o" data-k="+" aria-label="Cộng">+</button><button type="button" class="" data-k="sign" aria-label="Đổi dấu"><sup>+</sup>/<sub>−</sub></button><button type="button" class="" data-k="0">0</button><button type="button" class="" data-k="." aria-label="Dấu phẩy">,</button><button type="button" class="o" data-k="=" aria-label="Bằng">=</button></div>
   <div class="mt-note" hidden></div>
   <div class="mt-menu" hidden></div>
@@ -3818,7 +3816,7 @@ renderCart();
 
 /* ---- MÁY TÍNH kiểu iPhone (người dùng yêu cầu 30/11/2026, mở bằng ô thứ tư ở thanh dưới). Cách bấm theo hướng dẫn Apple (iOS 26, "Use the basic calculator", "See previous calculations"):
    nhân chia trước; 100+15% = 115; bấm = nhiều lần thì lặp phép cuối; C xóa số đang nhập, AC xóa hết, giữ ⌫ hoặc C = AC; vuốt trên màn hình xóa một số; chạm giữ kết quả để Sao chép;
-   đồng hồ mở lịch sử (chạm để dùng lại, chạm giữ để sao chép, vuốt trái để xóa). Không có chế độ khoa học. Thêm riêng cho bán hàng: Lấy tổng đơn, Trừ CK 1%, Sao chép. Không đụng đơn hàng. */
+   đồng hồ mở lịch sử (chạm để dùng lại, chạm giữ để sao chép, vuốt trái để xóa). Không có chế độ khoa học. Giống iPhone: không có nút riêng nào thêm (người dùng bảo bỏ 30/11/2026). Không đụng đơn hàng. */
 (function () {
   const KEY = 'dat-hang-maytinh-v1';
   const root = document.getElementById('calc');
@@ -3975,12 +3973,6 @@ renderCart();
     else if (a === 'hist') showHist(true);
     else if (a === 'histclose') showHist(false);
     else if (a === 'clearhist') { hist = []; save(); drawHist(); }
-    else if (a === 'copy') copy(plainNum(result()));
-    else if (a === 'total') { const v = (document.getElementById('heroPay').textContent || '').replace(/\D/g, ''); if (!+v) return say('Đơn hàng đang trống'); if (done) { toks = []; done = null; } if (isNum(top())) toks.pop(); toks.push({ v }); draw(); }
-    else if (a === 'ck1') {
-      const r = result(); if (!toks.length && !done) return; if (r === null) return;
-      done = null; toks = [{ v: String(r) }, '*', { v: '0.99' }]; press('=');
-    }
   });
   /* giữ ⌫ hoặc C = AC */
   root.querySelectorAll('[data-k="back"],[data-k="ac"]').forEach(b => {
