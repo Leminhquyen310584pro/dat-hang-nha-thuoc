@@ -551,7 +551,7 @@ body{font-variant-numeric:tabular-nums}
 
 /* ===== 3 BƯỚC (mẫu 10): thanh dưới Chọn · Số lượng · Đơn hàng, ngăn Số lượng, thanh bước trên ngăn ===== */
 :root{--navh:calc(64px + env(safe-area-inset-bottom))}
-.stepnav{position:fixed;left:0;right:0;bottom:0;z-index:55;display:grid;grid-template-columns:repeat(3,1fr) .8fr;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(29,43,83,.10);padding-bottom:env(safe-area-inset-bottom)}
+.stepnav{position:fixed;left:0;right:0;bottom:0;z-index:55;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(29,43,83,.10);padding-bottom:env(safe-area-inset-bottom)}
 .stepnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 8px;min-height:64px;color:var(--muted);cursor:pointer;font-family:inherit}
 .stepnav i{font-style:normal;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
 .stepnav b{font-size:13px;font-weight:700;line-height:1.1}
@@ -1095,37 +1095,6 @@ body{font-feature-settings:"tnum" 0}
 .ps-top .ctabs{padding:6px 0 7px;margin:0}
 .ps-top .ctabs.mt .tagbtn.tg{min-height:32px;padding-top:5px;padding-bottom:5px}
 @media (min-width:1024px){.ps-card{height:auto;max-height:84vh;max-height:84dvh}}
-/* Máy tính kiểu iPhone (30/11/2026) */
-.stepnav .mayt-tab i{background:#FF9406;border-color:#FF9406;color:#fff}
-html.mayt-on{overflow:hidden}
-.mayt{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;--k:min(calc((100vw - 65px) / 4),calc((100vh - 224px) / 5.5),84px);--k:min(calc((100vw - 65px) / 4),calc((100dvh - 224px) / 5.5),84px)}
-.mayt[hidden],.mayt [hidden]{display:none!important}
-.mayt,.mayt button{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
-.mayt button{color:#fff;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.mayt-top,.mayt-man{width:100%;max-width:372px}
-.mayt-top{display:flex;justify-content:space-between;align-items:center}
-.mayt .mayt-tron{width:40px;height:40px;border-radius:50%;background:#1f1f1f;display:flex;align-items:center;justify-content:center;font-size:17px}
-.mayt-man{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;overflow:hidden;touch-action:pan-y;padding:0 4px}
-.mayt-bt{max-width:100%;font-size:24px;color:#8e8e93;text-align:right;word-break:break-all;min-height:30px}
-.mayt-kq{width:100%;text-align:right;white-space:nowrap;overflow:hidden;font-size:64px;line-height:1.15}
-.mayt-phim{display:grid;grid-template-columns:repeat(4,var(--k));grid-auto-rows:var(--k);gap:11px}
-.mayt .mayt-phim button{border-radius:50%;background:#333;font-size:calc(var(--k) * .4);display:flex;align-items:center;justify-content:center;padding:0}
-.mayt .mayt-phim button.x{background:#5f5f5f;font-size:calc(var(--k) * .34)}
-.mayt .mayt-phim button.o{background:#ff9406;font-size:calc(var(--k) * .46)}
-.mayt .mayt-phim button:active{filter:brightness(1.45)}
-.mayt-phim sup,.mayt-phim sub{font-size:.7em}
-.mayt-note{position:absolute;top:calc(60px + env(safe-area-inset-top));background:#2c2c2e;border-radius:99px;padding:8px 16px;font-size:13px;font-weight:600;z-index:3}
-.mayt-menu{position:absolute;left:24px;right:24px;bottom:30%;background:#2c2c2e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;z-index:4;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.mayt .mayt-menu button{background:transparent;min-height:50px;font-size:16px;border-bottom:1px solid #3a3a3c}
-.mayt-hist{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));z-index:2}
-.mayt-hd{display:flex;align-items:center;gap:10px;padding-bottom:10px}.mayt-hd b{flex:1;font-size:20px}
-.mayt .mayt-hd button{background:#1f1f1f;border-radius:99px;min-height:36px;padding:0 14px;font-size:13.5px;font-weight:600}
-.mayt-ls{flex:1;overflow:auto}.mayt-trong{color:#8e8e93;text-align:center;padding:30px 0}
-.mayt-row{display:flex;border-bottom:1px solid #222;overflow:hidden}
-.mayt .mayt-it{flex:1;min-width:0;background:transparent;text-align:right;padding:10px 4px;display:flex;flex-direction:column;gap:2px;touch-action:pan-y}
-.mayt-it small{font-size:14px;color:#8e8e93;word-break:break-all}.mayt-it b{font-size:26px;font-weight:500;word-break:break-all}
-.mayt .mayt-del{display:none;background:#ff3b30;padding:0 18px;font-weight:600}.mayt-row.open .mayt-del{display:block}
-@media (min-width:1024px){#calcOpen{display:none}}
 
 </style>
 </head>
@@ -1180,7 +1149,6 @@ html.mayt-on{overflow:hidden}
     <button type="button" data-st="pick" class="on"><i>1</i><b>Chọn</b><span>sản phẩm</span></button>
     <button type="button" data-st="qty"><i>2</i><b>Số lượng</b><span id="mCount">Chưa chọn</span></button>
     <button type="button" id="mOpen" data-st="cart"><i>3</i><b>Đơn hàng</b><span id="mPay">0đ</span></button>
-    <button type="button" id="calcOpen" class="mayt-tab" aria-label="Mở máy tính"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 7h7"/><path d="M8.6 11.5h.1M12 11.5h.1M15.4 11.5h.1M8.6 14.5h.1M12 14.5h.1M15.4 14.5h.1M8.6 17.5h.1M12 17.5h.1M15.4 17.5h.1"/></svg></i><b>Máy</b><span>tính</span></button>
   </nav>
 </div>
 <aside class="cart qsheet" id="qtySheet" aria-label="Bước 2: Số lượng">
@@ -1192,14 +1160,6 @@ html.mayt-on{overflow:hidden}
     <div class="cf-btns"><button class="copy" id="qsNext" type="button">Tiếp: Đơn hàng ›</button></div>
   </div>
 </aside>
-<section id="calc" class="mayt" role="dialog" aria-label="Máy tính" hidden>
-  <div class="mayt-top"><button type="button" class="mayt-tron" data-mt="hist" aria-label="Lịch sử phép tính"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5H8"/></svg></button><button type="button" class="mayt-tron" data-mt="close" aria-label="Đóng máy tính">✕</button></div>
-  <div class="mayt-man"><div class="mayt-bt"></div><div class="mayt-kq" aria-live="polite">0</div></div>
-  <div class="mayt-phim"><button type="button" class="x" data-k="back" aria-label="Xóa một số"><svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 3h17a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H10L2 12z"/><path d="M15 8.5l7 7M22 8.5l-7 7"/></svg></button><button type="button" class="x" data-k="ac">AC</button><button type="button" class="x" data-k="pct">%</button><button type="button" class="o" data-k="/" aria-label="Chia">÷</button><button type="button" class="" data-k="7">7</button><button type="button" class="" data-k="8">8</button><button type="button" class="" data-k="9">9</button><button type="button" class="o" data-k="*" aria-label="Nhân">×</button><button type="button" class="" data-k="4">4</button><button type="button" class="" data-k="5">5</button><button type="button" class="" data-k="6">6</button><button type="button" class="o" data-k="-" aria-label="Trừ">−</button><button type="button" class="" data-k="1">1</button><button type="button" class="" data-k="2">2</button><button type="button" class="" data-k="3">3</button><button type="button" class="o" data-k="+" aria-label="Cộng">+</button><button type="button" class="" data-k="sign" aria-label="Đổi dấu"><sup>+</sup>/<sub>−</sub></button><button type="button" class="" data-k="0">0</button><button type="button" class="" data-k="." aria-label="Dấu phẩy">,</button><button type="button" class="o" data-k="=" aria-label="Bằng">=</button></div>
-  <div class="mayt-note" hidden></div>
-  <div class="mayt-menu" hidden></div>
-  <div class="mayt-hist" hidden><div class="mayt-hd"><b>Lịch sử</b><button type="button" data-mt="clearhist">Xóa hết</button><button type="button" data-mt="histclose">Xong</button></div><div class="mayt-ls"></div></div>
-</section>
 <button type="button" id="toTop" class="totop" hidden aria-label="Lên đầu trang">↑</button>
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <section class="osheet msheet" id="mixSheet" role="dialog" aria-label="Đặt đơn hỗn hợp" hidden>
@@ -3812,186 +3772,6 @@ renderCart();
     else if (moved && dx > 30) row.classList.remove('open');
     row = null;
   }, { passive: true });
-})();
-
-/* ---- MÁY TÍNH kiểu iPhone (người dùng yêu cầu 30/11/2026, mở bằng ô thứ tư ở thanh dưới). Cách bấm theo hướng dẫn Apple (iOS 26, "Use the basic calculator", "See previous calculations"):
-   nhân chia trước; 100+15% = 115; bấm = nhiều lần thì lặp phép cuối; C xóa số đang nhập, AC xóa hết, giữ ⌫ hoặc C = AC; vuốt trên màn hình xóa một số; chạm giữ kết quả để Sao chép;
-   đồng hồ mở lịch sử (chạm để dùng lại, chạm giữ để sao chép, vuốt trái để xóa). Không có chế độ khoa học. Giống iPhone: không có nút riêng nào thêm (người dùng bảo bỏ 30/11/2026). Không đụng đơn hàng. */
-(function () {
-  const KEY = 'dat-hang-maytinh-v1';
-  const root = document.getElementById('calc');
-  if (!root) return;
-  const q = s => root.querySelector(s);
-  /* toks: xen kẽ số {v:'12.5', pct} và phép '+','-','*','/'; số đang nhập là phần tử cuối */
-  let toks = [], done = null, last = null, hist = [];
-  try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (Array.isArray(o.toks)) toks = o.toks; done = o.done || null; last = o.last || null; if (Array.isArray(o.hist)) hist = o.hist; } catch (e) { /* bỏ qua */ }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ toks, done, last, hist })); } catch (e) { /* bỏ qua */ } };
-  const SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' };
-  const isNum = t => t && typeof t === 'object';
-  const top = () => toks[toks.length - 1];
-  const clean = x => !isFinite(x) ? null : Number(x.toPrecision(12));
-  /* chữ số kiểu Việt: chấm hàng nghìn, phẩy thập phân */
-  function fmtN(s) {
-    s = String(s);
-    if (s === 'null') return 'Không xác định';
-    if (/e/i.test(s)) return s.replace('.', ',').replace('-', '−');
-    const neg = s.charAt(0) === '-', body = neg ? s.slice(1) : s, parts = body.split('.');
-    const int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return (neg ? '−' : '') + int + (parts.length > 1 ? ',' + parts[1] : '');
-  }
-  const exprText = list => list.map((t, i) => isNum(t) ? (i > 0 && t.v.charAt(0) === '-' ? '(' + fmtN(t.v) + ')' : fmtN(t.v)) + (t.pct ? '%' : '') : SIGN[t]).join('');
-  function evaluate(list) {
-    const l = list.slice();
-    if (l.length && !isNum(l[l.length - 1])) l.pop();
-    if (!l.length) return 0;
-    /* gom nhân chia thành từng số hạng; số hạng chỉ gồm một số có % thì tính theo tổng bên trái (100+15% = 115) */
-    const terms = []; let cur = [l[0]], op = '+';
-    for (let i = 1; i < l.length; i += 2) {
-      if (l[i] === '+' || l[i] === '-') { terms.push({ op, f: cur }); op = l[i]; cur = [l[i + 1]]; } else cur.push(l[i], l[i + 1]);
-    }
-    terms.push({ op, f: cur });
-    let sum = 0;
-    for (let k = 0; k < terms.length; k++) {
-      const f = terms[k].f, val = t => Number(t.v) * (t.pct ? 0.01 : 1);
-      let x = val(f[0]);
-      if (k > 0 && f.length === 1 && f[0].pct) x = sum * Number(f[0].v) / 100;
-      for (let i = 1; i < f.length; i += 2) x = f[i] === '*' ? x * val(f[i + 1]) : x / val(f[i + 1]);
-      sum = terms[k].op === '-' ? sum - x : sum + x;
-    }
-    return clean(sum);
-  }
-  const result = () => done ? done.r : evaluate(toks);
-  function startFrom(v) { toks = [{ v: String(v) }]; done = null; }
-  function press(k) {
-    if (k === 'ac') { toks = []; done = null; last = null; }
-    else if (k === 'c') { if (isNum(top()) && !done) toks.pop(); else { toks = []; done = null; last = null; } }
-    else if (/^\d$/.test(k) || k === '.') {
-      if (done) { toks = []; done = null; }
-      let t = top();
-      if (!isNum(t)) { t = { v: '' }; toks.push(t); }
-      if (t.pct) return;
-      if (k === '.') { if (t.v.indexOf('.') < 0) t.v = (t.v === '' || t.v === '-' ? t.v + '0' : t.v) + '.'; }
-      else if (t.v.replace(/\D/g, '').length < 15) t.v = t.v === '0' ? k : t.v === '-0' ? '-' + k : t.v + k;
-    } else if (SIGN[k]) {
-      if (done) { if (done.r === null) { toks = []; done = null; return draw(); } startFrom(done.r); }
-      if (!toks.length) toks = [{ v: '0' }];
-      if (isNum(top())) toks.push(k); else toks[toks.length - 1] = k;
-    } else if (k === 'back') {
-      if (done) { if (done.r === null) { toks = []; done = null; return draw(); } startFrom(done.r); }
-      const t = top();
-      if (!t) return;
-      if (!isNum(t)) toks.pop();
-      else if (t.pct) delete t.pct;
-      else { t.v = t.v.slice(0, -1); if (t.v === '' || t.v === '-') toks.pop(); }
-    } else if (k === 'sign') {
-      if (done) { if (done.r === null) return; startFrom(done.r); }
-      let t = top();
-      if (!isNum(t)) { t = { v: '0' }; toks.push(t); }
-      t.v = t.v.charAt(0) === '-' ? t.v.slice(1) : '-' + t.v;
-    } else if (k === 'pct') {
-      if (done) { if (done.r === null) return; startFrom(done.r); }
-      const t = top();
-      if (isNum(t)) t.pct = true;
-    } else if (k === '=') {
-      let list;
-      if (done) { if (!last || done.r === null) return; list = [{ v: String(done.r) }, last.op, last.n]; }
-      else {
-        if (!toks.length) return;
-        list = toks.slice();
-        if (!isNum(top())) list.push(Object.assign({}, list[list.length - 2]));   // "5+=" cộng chính nó
-        if (list.length === 1 && last && !list[0].pct) list = [list[0], last.op, last.n];   // nhập số mới rồi "=": lặp phép cuối
-        if (list.length === 1 && !list[0].pct) return;
-      }
-      if (list.length > 2) last = { op: list[list.length - 2], n: list[list.length - 1] };
-      const r = evaluate(list);
-      done = { e: exprText(list), r, list };
-      toks = [];
-      hist.unshift({ e: done.e, r, list }); hist = hist.slice(0, 100);
-    }
-    draw();
-  }
-  function fit(el, max) { el.style.fontSize = max + 'px'; let s = max; while (s > 24 && el.scrollWidth > el.clientWidth + 1) { s -= 2; el.style.fontSize = s + 'px'; } }
-  function draw() {
-    q('.mayt-bt').textContent = done ? done.e : '';
-    const kq = q('.mayt-kq');
-    kq.textContent = done ? fmtN(done.r) : (toks.length ? exprText(toks) : '0');
-    fit(kq, 64);
-    q('[data-k="ac"]').textContent = !done && isNum(top()) ? 'C' : 'AC';
-    save();
-  }
-  /* sao chép / dán */
-  function say(t) { const n = q('.mayt-note'); n.textContent = t; n.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { n.hidden = true; }, 1500); }
-  function copy(text) {
-    const old = () => { const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); say('Đã sao chép ' + text); } catch (e) { say('Máy không cho sao chép'); } a.remove(); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => say('Đã sao chép ' + text), old); else old();
-  }
-  const plainNum = r => r === null ? '' : fmtN(r).replace('−', '-');
-  function paste() {
-    if (!navigator.clipboard || !navigator.clipboard.readText) return say('Máy không cho dán');
-    navigator.clipboard.readText().then(t => {
-      const s = String(t).replace(/[^\d,.\-−]/g, '').replace('−', '-').replace(/\./g, '').replace(',', '.');
-      if (s === '' || !isFinite(Number(s))) return say('Không có số để dán');
-      if (done) { toks = []; done = null; }
-      if (isNum(top())) toks.pop();
-      toks.push({ v: s }); draw();
-    }, () => say('Máy không cho dán'));
-  }
-  function menu(items) {
-    const m = q('.mayt-menu');
-    m.innerHTML = '';
-    items.concat([['Thôi', () => {}]]).forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', ev => { ev.stopPropagation(); m.hidden = true; f(); }); m.appendChild(b); });
-    m.hidden = false;
-  }
-  function drawHist() {
-    const box = q('.mayt-ls');
-    box.innerHTML = '';
-    if (!hist.length) { box.innerHTML = '<div class="mayt-trong">Chưa có phép tính nào</div>'; return; }
-    hist.forEach((h, i) => {
-      const row = document.createElement('div'); row.className = 'mayt-row';
-      row.innerHTML = '<button type="button" class="mayt-it"><small></small><b></b></button><button type="button" class="mayt-del">Xóa</button>';
-      row.querySelector('small').textContent = h.e; row.querySelector('b').textContent = fmtN(h.r);
-      const it = row.querySelector('.mayt-it');
-      let timer = null, held = false, x0 = 0;
-      const stop = () => { clearTimeout(timer); timer = null; };
-      it.addEventListener('pointerdown', ev => { held = false; x0 = ev.clientX; timer = setTimeout(() => { held = true; menu([['Sao chép phép tính', () => copy(h.e)], ['Sao chép kết quả', () => copy(plainNum(h.r))]]); }, 500); });
-      it.addEventListener('pointermove', ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 10) stop(); if (dx < -40) { row.classList.add('open'); held = true; } else if (dx > 30) row.classList.remove('open'); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => it.addEventListener(n, stop));
-      it.addEventListener('click', () => { if (held) return; done = { e: h.e, r: h.r, list: h.list }; toks = []; showHist(false); draw(); });
-      row.querySelector('.mayt-del').addEventListener('click', () => { hist.splice(i, 1); save(); drawHist(); });
-      box.appendChild(row);
-    });
-  }
-  function showHist(on) { q('.mayt-hist').hidden = !on; if (on) drawHist(); }
-  function open(on) { root.hidden = !on; document.documentElement.classList.toggle('mayt-on', on); if (on) { showHist(false); q('.mayt-menu').hidden = true; draw(); } }
-  document.getElementById('calcOpen').addEventListener('click', e => { e.stopPropagation(); open(true); });
-  root.addEventListener('click', e => {
-    e.stopPropagation();
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.k) { if (b.dataset.held) { delete b.dataset.held; return; } return press(b.dataset.k === 'ac' && b.textContent === 'C' ? 'c' : b.dataset.k); }
-    const a = b.dataset.mt;
-    if (a === 'close') open(false);
-    else if (a === 'hist') showHist(true);
-    else if (a === 'histclose') showHist(false);
-    else if (a === 'clearhist') { hist = []; save(); drawHist(); }
-  });
-  /* giữ ⌫ hoặc C = AC */
-  root.querySelectorAll('[data-k="back"],[data-k="ac"]').forEach(b => {
-    let t = null;
-    b.addEventListener('pointerdown', () => { delete b.dataset.held; t = setTimeout(() => { b.dataset.held = '1'; press('ac'); }, 600); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, () => clearTimeout(t)));
-  });
-  /* màn hình: vuốt ngang xóa một số, chạm giữ để sao chép / dán */
-  const man = q('.mayt-man'); let sx = 0, timer = null, down = false;
-  man.addEventListener('pointerdown', e => { down = true; sx = e.clientX; timer = setTimeout(() => { down = false; menu([['Sao chép', () => copy(plainNum(result()))], ['Dán', paste]]); }, 500); });
-  man.addEventListener('pointermove', e => { if (down && Math.abs(e.clientX - sx) > 10) clearTimeout(timer); });
-  man.addEventListener('pointerup', e => { clearTimeout(timer); if (down && Math.abs(e.clientX - sx) > 35) press('back'); down = false; });
-  man.addEventListener('pointercancel', () => { clearTimeout(timer); down = false; });
-  document.addEventListener('keydown', e => {
-    if (root.hidden) return;
-    const k = /^\d$/.test(e.key) ? e.key : { ',': '.', '.': '.', '+': '+', '-': '-', '*': '*', '/': '/', '%': 'pct', Enter: '=', '=': '=', Backspace: 'back' }[e.key];
-    if (e.key === 'Escape') { open(false); return; }
-    if (k) { e.preventDefault(); press(k); }
-  });
 })();
 
 </script>
