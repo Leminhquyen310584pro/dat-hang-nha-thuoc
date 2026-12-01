@@ -1488,12 +1488,22 @@ let viewMode = 'brand';            // 'brand' = theo nhãn hàng, 'prog' = theo 
 const openProgs = new Set();       // các chương trình đang mở ở cách xem theo chương trình (khóa = groupKey)
 
 function shortName(d) { return String(d.t || '').replace(/\s*\(.*$/, '').trim(); }
-/* Megumi gội/xả: Excel ghi chung một tên "250ml và 400ml" cho cả hai dòng; trên App mỗi dòng chỉ ghi cỡ của nó (cột quy cách "chai 400ml"),
-   và bỏ dòng quy cách vì tên đã nói đủ (người dùng bảo 01/12/2026). Dữ liệu Excel giữ nguyên. */
+/* Excel ghi chung hai cỡ trong một tên ("250ml và 400ml", "100ml/170ml") cho cả hai dòng Megumi gội/xả và Hada Advanced Nourish Lotion; trên App mỗi dòng
+   chỉ ghi cỡ của nó (theo cột quy cách "chai 400ml"), bỏ dòng quy cách vì tên đã nói đủ; quà "tặng cùng loại" cũng tách tên theo cỡ để mục quà và tin Zalo
+   không gộp hai cỡ (người dùng bảo 01/12/2026). Chỉ đổi chữ hiển thị: giá và số quà giữ nguyên, dữ liệu Excel giữ nguyên. */
+{ const x = DATA.find(d => d.w === 17); if (x && !/Mua 5 sản phẩm/.test(x.d)) x.d = '* Mua 5 sản phẩm Extra Deep Heat lẻ => tặng 2 Extra Deep Heat\n' + x.d; }
+const SIZE_PAIR = /\d+\s*ml\s*(?:và|\/|,)\s*\d+\s*ml/gi;
 DATA.forEach(d => {
   const size = (/(\d+)\s*ml/i.exec(d.q || '') || [])[1];
-  if (!size || !/^Megumi/i.test(d.t) || !/\d+\s*ml\s*và\s*\d+\s*ml/i.test(d.t)) return;
-  d.t = d.t.replace(/\d+\s*ml\s*và\s*\d+\s*ml/i, size + 'ml'); d.q = '—';
+  if (!size || !new RegExp(SIZE_PAIR.source, 'i').test(d.t)) return;
+  const one = (t, unit) => String(t).replace(SIZE_PAIR, size + unit);
+  const g = d.o && GIFTS.find(x => x.l === d.o && x.ty === 's');
+  if (g) {   // thêm một dòng quà riêng cho cỡ này ở CUỐI danh sách (các luật trỏ quà theo số thứ tự nên không chen giữa)
+    const k = one(d.b, 'ML'), l = '✓ ' + k + ' tặng cùng loại';
+    GIFTS.push(Object.assign({}, g, { l, k }));
+    d.b = k; d.o = l;
+  }
+  d.t = one(d.t, 'ml'); d.q = '—';
 });
 function giftName(o) { return String(o || '').replace(/^[✓⇄]\s*/, '').replace(/\s*tặng cùng loại$/, '').replace(/\s*\(giá tặng chéo\)$/, '').trim(); }
 function giftRec(o) { return GIFTS.find(g => g.l === o) || null; }
@@ -1521,6 +1531,14 @@ function quyKind(d) {
 // Sản phẩm có nhiều lựa chọn quà/CK của CTKM quý (chọn 1): Selsun 60ml, Gokujyun. SAO Y từ THR_OPTS ở page_tpl.html (tests/test_order.js kiểm giống nhau).
 // Mỗi lựa chọn: f = số mua tối thiểu, n = số quà, o = quà, h = CK % (số nguyên %).
 const ORDER_OPTS = {
+  /* Extra Deep Heat (app công ty 01/12/2026; Deep Heat KHÔNG có): "Mua 5 sản phẩm lẻ => tặng 2 Extra Deep Heat" (mua 10 tặng 4), mặc định; hoặc quà mỗi 380.000đ (chọn một).
+     e: 0 = suất đếm theo SỐ TUÝP; các lựa chọn còn lại giữ mốc tiền của Excel. */
+  17: [{ label: 'Mua 5 · tặng 2 cùng loại', short: 'mỗi 5 tuýp tặng 2 cùng loại', f: 5, n: 2, o: '✓ EXTRA DEEP HEAT tặng cùng loại', h: 0, e: 0, def: true },
+       { label: 'Mỗi 380.000đ · tặng 1 V.Rohto Vitamin', short: 'tặng 1 V.Rohto Vitamin', f: 9, n: 1, o: '⇄ V.ROHTO VITAMIN (giá tặng chéo)', h: 0 },
+       { label: 'Mỗi 380.000đ · tặng 1 New V.Rohto', short: 'tặng 1 New V.Rohto', f: 9, n: 1, o: '⇄ NEW V.ROHTO (giá tặng chéo)', h: 0 },
+       { label: 'Mỗi 380.000đ · tặng 1 Dry Eye', short: 'tặng 1 Dry Eye', f: 9, n: 1, o: '⇄ V.ROHTO DRYEYE (giá tặng chéo)', h: 0 },
+       { label: 'Mỗi 380.000đ · tặng 1 Remos IB', short: 'tặng 1 Remos IB', f: 9, n: 1, o: '⇄ REMOS IB (giá tặng chéo)', h: 0 },
+       { label: 'Mỗi 380.000đ · tặng 1 cùng loại', short: 'tặng 1 cùng loại', f: 9, n: 1, o: '✓ EXTRA DEEP HEAT tặng cùng loại', h: 0 }],
   40: [{ label: 'Tặng 1 DG Selsun 60ml', short: 'tặng 1', f: 3, n: 1, o: '✓ DG SELSUN 60ML tặng cùng loại', h: 0 },
        { label: 'CK 5%', short: 'CK 5%', f: 3, n: 0, o: '', h: 5 },
        { label: 'Tặng 1 Dầu xả Selsun', short: 'tặng 1 Dầu xả', f: 3, n: 1, o: '⇄ DẦU XẢ SELSUN (giá tặng chéo)', h: 0 }],
@@ -1534,10 +1552,11 @@ const optOf = {};                    // mã sản phẩm -> lựa chọn CTKM qu
 const OPT_KEY = 'dat-hang-tuychon-v1';
 function optIdx(d) {
   if (optOf[d.w] !== undefined) return optOf[d.w];
+  const df = ORDER_OPTS[d.w].findIndex(o => o.def); if (df >= 0) return df;
   const i = ORDER_OPTS[d.w].findIndex(o => o.o === (d.o || '') && o.f === d.f && o.h / 100 === (d.h || 0));   // mặc định = cấu hình trong Excel
   return i < 0 ? 0 : i;
 }
-function withOpt(d, i) { const o = ORDER_OPTS[d.w][i]; return Object.assign({}, d, { f: o.f, n: o.n, o: o.o, h: o.h / 100, _opt: true }); }
+function withOpt(d, i) { const o = ORDER_OPTS[d.w][i]; return Object.assign({}, d, { f: o.f, n: o.n, o: o.o, h: o.h / 100, e: o.e !== undefined ? o.e : d.e, _opt: true }); }
 // sản phẩm "hiệu lực": áp lựa chọn đang dùng nếu có
 // Excel để trống số quà (N) nhưng cột D ghi "mua mỗi <mốc> cùng loại → tặng K cùng loại" đúng mốc E (Acnes Medical Cream): như trang Tính giá, tặng K quà cùng loại mỗi suất.
 function inferN(d) {
@@ -2662,13 +2681,13 @@ function pinfoItems(d) {
 // Có quà theo suất thì có nút 1, 2, 3 suất kèm giá cuối ở từng mức.
 function optLine(d, n) {
   const opts = ORDER_OPTS[d.w], cur = optIdx(d);
-  const need = Math.max(...opts.map(o => o.f), d.e > 0 && d.c > 0 ? Math.ceil(d.e / cNet(d) - 1e-9) : 1);
+  const mocQty = o => { const e = o.e !== undefined ? o.e : d.e; return Math.max(o.f, e > 0 && d.c > 0 ? Math.ceil(e / cNet(d) - 1e-9) : 1); };
   const rows = opts.map((o, i) => {
-    const qty = Math.max(o.f, d.e > 0 && d.c > 0 ? Math.ceil(d.e / cNet(d) - 1e-9) : 1);
+    const qty = mocQty(o);
     const r = calcQuyRaw(withOpt(d, i), qty), c = comboProgs(d).length ? comboAt(d, qty, i) : null;
     return { qty, gift: esc(o.short) + (c && c.both && c.both.ck ? '<span>+ CK ' + +(c.both.ck * 100).toFixed(2) + '% đặc biệt</span>' : ''), P: c ? c.P : (!r.miss && r.P != null ? r.P : null), opt: i, on: i === cur && n === qty };
   });
-  const lab = 'CTKM quý, chọn 1 trong ' + opts.length + ' ưu đãi' + (d.e > 0 ? ' (mua từ ' + fmt(d.e) + ')' : '') + ':';
+  const lab = 'CTKM quý, chọn 1 trong ' + opts.length + ' ưu đãi' + (d.e > 0 && !opts.some(o => o.e === 0) ? ' (mua từ ' + fmt(d.e) + ')' : '') + ':';
   const own = '<div class="thr px-q"><div class="px-res"><b>' + lab + '</b></div>' + lvlTable(d, rows, 'q', { col2: 'Ưu đãi', note: 'Bấm một dòng để chọn ưu đãi đó.' }) + '</div>';
   const gsub = allSubs().find(x => x.kind === 'q' && x.members.has(d.w) && x.members.size > 1);   // Selsun 60ml: nhóm đơn 160.000đ với 50ml và Dầu xả (30/11/2026)
   if (!gsub) return own;
@@ -3691,7 +3710,7 @@ function renderCart() {
     let g = '', ck = '';
     const note = (cls, t) => '<div class="gift' + cls + '">' + t + '</div>';
     if (qN > 0) { addGift(qN, qName); if (r.miss) g += note(' bad', 'Thiếu giá quà ' + esc(qName)); }
-    else if (hasQuy(d) && !(both && !both.p.stack)) g += note(' mute', 'Chưa đủ ' + fmt(d.e) + ' để nhận quà' + (caringOf(d) ? ' cùng loại' : ''));
+    else if (hasQuy(d) && !(both && !both.p.stack)) g += note(' mute', 'Chưa đủ ' + (effOf(d).e > 0 ? fmt(effOf(d).e) : effOf(d).f + ' ' + esc(d.u || 'sp')) + ' để nhận quà' + (caringOf(d) ? ' cùng loại' : ''));
     (both && !both.p.stack ? [] : r.cx || []).forEach(x => { addGift(x.n, giftName(x.opt.label)); if (!x.same && !(x.price > 0)) g += note(' bad', 'Thiếu giá quà ' + esc(giftName(x.opt.label))); });
     { const cr0 = both && !both.p.stack ? null : caringOf(d); if (cr0) { const miss0 = [['hi', cr0.hi], ['lo', cr0.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !(cxOf[d.w] || {})[k]); if (miss0.length) g += note(' mute', 'Đủ mốc ' + (isCaringRule(cr0.hi) ? 'Caring' : 'nhóm rửa mặt/tẩy trang') + ' ' + miss0.map(([k, rl]) => fmt(rl.thr)).join(', ') + ': chọn quà ở Chi tiết'); } }
     if (both) both.sp.forEach(t => {
@@ -4094,7 +4113,7 @@ function renderQty() {
     if (r.skip) g = '<div class="qs-g" style="color:var(--muted)">Xem giá ở trang Tính giá</div>';
     else if (r.miss) g = '<div class="qs-g bad">Thiếu giá quà ' + esc(r.giftName) + '</div>';
     else if ((both ? both.qN : r.N) > 0) g = '<div class="qs-g ok">✓ Tặng ' + (both ? both.qN : r.N) + ' ' + esc(both ? both.qName : r.giftName) + '</div>';
-    else if (hasQuy(d) && !(both && !both.p.stack) && !nextHints(d, n).length) g = '<div class="qs-g" style="color:var(--muted)">Chưa đủ ' + fmt(d.e) + ' để nhận quà</div>';
+    else if (hasQuy(d) && !(both && !both.p.stack) && !nextHints(d, n).length) g = '<div class="qs-g" style="color:var(--muted)">Chưa đủ ' + (effOf(d).e > 0 ? fmt(effOf(d).e) : effOf(d).f + ' ' + esc(d.u || 'sp')) + ' để nhận quà</div>';
     if (g && !r.skip && !r.miss && (both ? both.qN : r.N) > 0) g = '<div class="qs-g ok q"><i>Quý</i><span>' + g.replace(/^<div class="qs-g ok">|<\/div>$/g, '') + '</span></div>';
     rows.push('<div class="qs-row" data-w="' + d.w + '"><div class="qs-t"><b>' + esc(shortName(d)) + '</b><span>' + fmt(d.c) + '/' + esc(d.u || 'sp') + (!r.skip && shownP != null ? ' · giá cuối ' + fmt(shownP) : '') + '</span>' + g + (both ? '<div class="qs-g ok s"><i>Đặc biệt</i><span>✓ ' + esc(capFirst(both.sp.join(' + '))) + ' (đặc biệt)</span></div>' : '') + hintHtml(d, n) + (fixed ? '<span>Sản phẩm nhiều mã: đổi từng mã ở thẻ sản phẩm</span>' : '') + '</div>' +
       '<div class="qs-r"><div class="stepper" role="group"><button type="button" data-msd="' + d.w + '" aria-label="Giảm"' + (fixed ? ' disabled' : '') + '>−</button><input type="number" inputmode="numeric" min="0" step="1" value="' + n + '" aria-label="Số lượng ' + esc(shortName(d)) + '"' + (fixed ? ' readonly' : '') + '><button type="button" data-msi="' + d.w + '" aria-label="Tăng"' + (fixed ? ' disabled' : '') + '>+</button></div>' +
