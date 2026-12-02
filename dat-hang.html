@@ -1358,6 +1358,18 @@ body{background:var(--bg)}
   .hero .hero-logo{display:none}
 }
 
+/* Gợi ý nhóm Dược phẩm & TBYT (màn chọn sản phẩm; số liệu tính khi dựng App) */
+.goiy{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.goiy-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.goiy-h b{font-size:15px}
+.goiy-h span{font-size:12.5px;color:var(--muted)}
+.goiy-n{margin:0 0 6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.goiy-g{margin:10px 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.goiy-r{padding:8px 0;border-top:1px solid var(--line)}
+.goiy-t{font-size:14px;font-weight:600}
+.goiy-m{font-size:12.5px;color:var(--muted);margin-top:2px}
+.goiy-m b{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -1382,6 +1394,17 @@ body{background:var(--bg)}
     <div id="selbar" class="selbar" hidden><button type="button" id="selTxt" class="seltxt"></button><button type="button" id="clearAll">Xóa hết</button></div>
   </div>
 
+  <section class="goiy" aria-label="Gợi ý nhóm Dược phẩm và TBYT">
+<div class="goiy-h"><b>Gợi ý nhóm Dược phẩm &amp; TBYT</b><span>đủ 2 quà CTKM quý</span></div>
+<p class="goiy-n">Tính sau CK hóa đơn 1%. Quà chọn 2 trong: New V.Rohto, V.Rohto Vitamin, Dry Eye, Remos IB. Số dưới đây tính với 2 quà Dry Eye.</p>
+<div class="goiy-g">Mineral Tear / Dry Eye</div>
+<div class="goiy-r"><div class="goiy-t">11 Dry Eye + 1 Deep Heat</div><div class="goiy-m">Khách trả <b>761.795đ</b> · 12 sản phẩm · 2 quà · giá cuối TB <b>54.050đ</b></div></div>
+<div class="goiy-r"><div class="goiy-t">11 Dry Eye + 1 Oxy 5</div><div class="goiy-m">Khách trả <b>775.705đ</b> · 12 sản phẩm · 2 quà · giá cuối TB <b>55.209đ</b></div></div>
+<div class="goiy-r"><div class="goiy-t">12 Dry Eye</div><div class="goiy-m">Khách trả <b>786.931đ</b> · 12 sản phẩm · 2 quà · giá cuối TB <b>56.144đ</b></div></div>
+<div class="goiy-g">Dry Aid</div>
+<div class="goiy-r"><div class="goiy-t">5 Dry Aid + 4 Oxy 5</div><div class="goiy-m">Khách trả <b>768.438đ</b> · 9 sản phẩm · 2 quà · giá cuối TB <b>72.804đ</b></div></div>
+<div class="goiy-r"><div class="goiy-t">7 Dry Aid</div><div class="goiy-m">Khách trả <b>771.448đ</b> · 7 sản phẩm · 2 quà · giá cuối TB <b>94.035đ</b></div></div>
+</section>
   <main class="layout">
     <section class="catalog" id="catalog" aria-live="polite"></section>
 
