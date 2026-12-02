@@ -1370,9 +1370,10 @@ body{background:var(--bg)}
 .goiy-m{font-size:12.5px;color:var(--muted);margin-top:2px}
 .goiy-m b{color:var(--ink)}
 
-/* Dải trên cùng (vùng giờ, pin) trên điện thoại tô cùng màu đầu trang, không còn lớp mờ trắng (người dùng báo 02/12/2026). */
+/* Đầu trang điện thoại: khung xanh tràn hết tới mép trên, chữ nằm dưới vùng giờ/pin; bỏ lớp phủ cố định (người dùng yêu cầu 02/12/2026, gửi xem trước). */
 @media (max-width:1023px){
-  body::before{content:"";position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top,0px),48px);background:#14233F;z-index:200;pointer-events:none}
+  .app{padding-top:0}
+  .hero{margin:0 -16px 0;border-radius:0;padding-top:calc(max(env(safe-area-inset-top,0px),44px) + 8px)}
 }
 
 </style>
