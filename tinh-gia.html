@@ -88,7 +88,7 @@ input[type=number],input[type=text],#amt,#r-buy,#r-l,#r-gift,#r-units,#r-p,.form
 
 /* ===== Bổ sung cho bản làm việc kiểu app ===== */
 body{padding-bottom:88px}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:max(env(safe-area-inset-top,0px),44px);z-index:10;background:var(--brand)}
 .sec{margin:6px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .sec small{display:block;margin-top:3px;font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted)}
 .sub{margin-top:14px}
@@ -486,7 +486,7 @@ label.chg-l>.lbl{color:var(--accent)}
 .mh-btns .theme-seg{margin-top:0}
 .helpbtn{width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);color:#fff;font:700 18px var(--f-sans);cursor:pointer}
 .helpbtn:hover{background:rgba(255,255,255,.28)}
-.masthead{padding-top:14px!important;padding-bottom:14px!important}
+.masthead{padding-top:calc(max(env(safe-area-inset-top,0px),44px) + 2px)!important;padding-bottom:14px!important;margin-top:0}
 .mh-row{align-items:center}
 .theme-seg{flex:none;display:inline-flex;gap:2px;padding:3px;margin-top:2px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
 .theme-seg button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:none;color:#fff;cursor:pointer}
