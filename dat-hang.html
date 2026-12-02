@@ -1353,6 +1353,11 @@ body{background:var(--bg)}
   .hero{margin:0 -16px 0;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
 }
 
+/* Bỏ logo ở đầu trang app 2.0 trên điện thoại (người dùng yêu cầu 02/12/2026). Máy tính giữ nguyên. */
+@media (max-width:1023px){
+  .hero .hero-logo{display:none}
+}
+
 </style>
 </head>
 <body>
