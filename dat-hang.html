@@ -1376,12 +1376,11 @@ body{background:var(--bg)}
   .hero{margin:0 -16px 0;border-radius:0;padding:calc(max(env(safe-area-inset-top,0px),44px) + 2px) 14px 8px}
 }
 
-/* Tiêu đề nhóm (ví dụ ACNES) trên điện thoại: đường viền nằm trong khung, không tràn ra hai bên (người dùng báo 02/12/2026). */
+/* Tiêu đề nhóm đang mở (ví dụ ACNES) trên điện thoại: viền đủ 4 cạnh, nằm trong khung danh sách (người dùng yêu cầu 02/12/2026). */
 @media (max-width:1023px){
   #catalog .grp{margin:0}
-  #catalog .grp-h{box-sizing:border-box;width:100%;max-width:100%;margin:0;border-left:0;border-right:0}
-  #catalog .grp:first-child .grp-h{border-top:0;box-shadow:inset 0 2px 0 #14233F}
-  .grp-h[aria-expanded="true"]{border-bottom:0;box-shadow:inset 0 -2px 0 #14233F}
+  #catalog .grp-h{box-sizing:border-box;width:100%;max-width:100%;margin:0}
+  .grp-h[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #14233F;border:0;border-bottom:0}
 }
 
 </style>
