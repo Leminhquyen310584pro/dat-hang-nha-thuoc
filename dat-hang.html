@@ -1406,6 +1406,10 @@ body{background:var(--bg)}
 .bsr-n{padding:0 14px 8px;font-size:12.5px;color:#4A5875}
 @media (max-width:1023px){ .hero{margin:0 -16px 8px;border-radius:0;padding-top:10px;padding-bottom:10px} }
 
+/* Tách tab Quý / Đặc biệt (người dùng chốt 04/12/2026) */
+.qt-note{margin:8px 0;padding:8px 10px;border-radius:8px;background:#FBEAEC;color:#7A1C26;font-size:12.5px;line-height:1.45}
+.cgc.cgc-db b{color:#C62F3C}
+
 
 </style>
 </head>
@@ -1542,7 +1546,7 @@ const qtyOf = {};              // mã sản phẩm (w) -> số lượng
 const popen = new Set();       // sản phẩm đang mở ngăn khuyến mãi (Ý 1, 19/11/2026)
 const accSel = {};             // 'mã|tab' -> thẻ đang mở trong ngăn (Ý 2 accordion, 24/11/2026); undefined = thẻ đầu tiên, '' = gập hết
 const tabOf = {};              // mã sản phẩm -> thẻ đang mở ('q' = CTKM quý, 's' = CTKM đặc biệt, '' = gập); chỉ dùng khi sản phẩm có cả hai
-const progOf = {};             // mã sản phẩm -> chương trình đơn đang đặt theo ('q' hoặc tên CTKM đặc biệt)
+const progOf = {};             // mã sản phẩm -> chương trình đơn đang đặt theo: 'qq' = chọn ở tab Quý (CHỈ CTKM quý), 'q' = chọn ở bảng gộp (quý + đặc biệt cộng cùng), hoặc tên CTKM đặc biệt; chưa chọn (nút +) = tự cộng
 const PROG_KEY = 'dat-hang-chuongtrinh-v1';
 let filterMode = 'all', query = '';
 let viewMode = 'brand';            // 'brand' = theo nhãn hàng, 'prog' = theo chương trình
@@ -1641,6 +1645,34 @@ function inferN(d) {
    Nguyên tắc: chữ "bất kỳ" = áp dụng cả đơn hỗn hợp lẫn một sản phẩm đủ mốc E của chính nó. Mỗi suất 1 quà; Cùng loại chung hàng với quà khác.
    Luật nhóm KHÔNG có chữ "bất kỳ" (trị mụn 320k) chỉ cho đơn hỗn hợp; luật Caring có khối riêng (cxOf); Sunplay 550k tự áp dụng (p550). */
 const gkOf = {};   // mã sản phẩm -> chỉ số quà (GIFTS) người dùng chọn thay cho quà mặc định ở cột O
+/* Chưa tự chọn thì App CHỌN SẴN quà CTKM quý có lợi nhất cho khách (giá cuối thấp nhất) trong các quà chữ CTKM quý của nhãn đó cho phép; vẫn đổi được
+   (người dùng chốt 04/12/2026, thay mặc định theo Excel, "son tặng chính nó" và "mua 4 giữ cùng loại" ở màn một sản phẩm). Bằng giá thì giữ quà mặc định cũ.
+   __NO_AUTO__: các test cơ chế tính viết theo quà mặc định cũ. */
+let autoBusy = false;   // đang thử từng quà để so giá: các lượt tính bên trong dùng đúng quà đang thử
+const autoOn = () => !autoBusy && !(typeof window !== 'undefined' && window.__NO_AUTO__);
+function tryGift(w, gi, q) {   // giá cuối CTKM quý nếu chọn quà gi (null = để trống)
+  const keep = gkOf[w]; if (gi == null) delete gkOf[w]; else gkOf[w] = gi;
+  const r = calcQuy(DW[w], q);
+  if (keep === undefined) delete gkOf[w]; else gkOf[w] = keep;
+  return !r.miss && !r.skip && r.P != null ? r.P : null;
+}
+const autoMemo = new Map();   // giá không đổi trong phiên: nhớ kết quả để vẽ danh sách không chậm
+function autoGk(w) {   // quà rẻ nhất cho luật chọn quà theo mốc tiền / mức mua; null = quà mặc định đang là rẻ nhất
+  const d = typeof DW !== 'undefined' ? DW[w] : null;
+  if (!autoOn() || !d || ORDER_OPTS[w] || ALT[w]) return null;
+  const key = w + '|' + d.c; if (autoMemo.has(key)) return autoMemo.get(key);
+  autoBusy = true;
+  try {
+    const go = gOptsOf(d); if (go.length < 2) { autoMemo.set(key, null); return null; }
+    const t = QTIER[w] && QTIER[w].tiers.find(x => !x.all && x.opts.length > 1);
+    const q = t ? t.f : d.e > 0 ? Math.max(1, Math.ceil(d.e / cNet(d) - 1e-9)) : d.f;
+    let best = null, min = tryGift(w, null, q);
+    go.forEach(o => { const P = tryGift(w, o.gi, q); if (P != null && (min == null || P < min - 0.5)) { min = P; best = o.gi; } });
+    autoMemo.set(key, best);
+    return best;
+  } finally { autoBusy = false; }
+}
+const gkSel = w => gkOf[w] != null ? gkOf[w] : autoGk(w);
 const GK_KEY = 'dat-hang-quaquy-v1';
 const GK_MONEY = /^(?:Mua\s+mỗi|Mua\s+đơn\s+hàng|Mua\s+từ|Đơn\s+hàng)\s+([\d.]+)\s*vnđ\s+(.+?)\s*(?:==>|=>|→)\s*(.+)$/i;
 /* Đơn 160.000đ Selsun gộp cả ba (60ml, 50ml, Dầu xả; người dùng chốt 30/11/2026): quà là Dầu xả hoặc chai đang mua trong đơn.
@@ -1689,7 +1721,7 @@ function gOptsOf(d) {
 }
 // lựa chọn đang dùng (nếu có) có còn hợp lệ không
 function gkPick(d) {
-  const gi = gkOf[d.w]; if (gi == null) return null;
+  const gi = gkSel(d.w); if (gi == null) return null;
   return gOptsOf(d).find(o => o.gi === gi) || null;
 }
 function effOf(d) {
@@ -1698,7 +1730,9 @@ function effOf(d) {
   let e = k > 0 ? Object.assign({}, d, { n: k }) : d;
   if (QTIER[d.w]) {   // quà theo mức mua do calcQuyRaw chọn; ở đây chỉ điền số quà Excel để trống cho đúng mức F (bảng 3 mức và dòng mô tả)
     const t = QTIER[d.w].tiers.find(x => x.f === d.f && !x.all);
-    return !QTIER[d.w].base && t ? Object.assign({}, e, { o: GIFTS[t.opts[0].gi].l, n: t.opts[0].n }) : e;
+    if (QTIER[d.w].base || !t) return e;
+    const to = t.opts.find(x => x.gi === gkSel(d.w)) || t.opts[0];
+    return Object.assign({}, e, { o: GIFTS[to.gi].l, n: to.n });
   }
   const pk = gkPick(d);
   if (pk) e = Object.assign({}, e, { o: GIFTS[pk.gi].l, n: pk.n });
@@ -1720,10 +1754,27 @@ function caringOf(d) {   // suất RIÊNG ngoài ô quà E: Caring (3 luật) v�
 /* Caring (người dùng chốt 26/11/2026): đơn đã đủ mốc 900.000đ thì KHÔNG còn mốc 450.000đ (1.400.000đ chỉ 1 kem, 1.800.000đ mới 2 kem) */
 const caringTop = (w, r) => isCaringRule(r) ? RULES.find(h => isCaringRule(h) && h.thr > r.thr && h.members.includes(w)) || null : null;
 const caringSuat = (d, q, r) => { const t = q * cNet(d), h = caringTop(d.w, r); return h && t >= h.thr - 1e-9 ? 0 : Math.floor(t / r.thr + 1e-9); };
+function cxSel(d, q) {   // quà Caring đang dùng: đã chọn, hoặc chọn sẵn quà lợi nhất khi đủ suất (chỉ luật dòng Caring; suất 320.000đ rửa mặt của Micellar vẫn chọn tay)
+  const c = caringOf(d), pk = Object.assign({}, cxOf[d.w]);
+  if (!c || !autoOn() || !(q > 0)) return pk;
+  [['hi', c.hi], ['lo', c.lo]].forEach(([key, r]) => {
+    if (!r || pk[key] != null || !isCaringRule(r) || !(caringSuat(d, q, r) > 0)) return;
+    autoBusy = true;
+    try {
+      const keep = cxOf[d.w];
+      const at = v => { cxOf[d.w] = Object.assign({}, pk, { [key]: v }); const x = calcQuy(d, q); return !x.miss && !x.skip && x.P != null ? x.P : null; };
+      let best = null, min = at(-1);
+      r.opts.forEach(o => { const P = at(o.gi); if (P != null && (min == null || P < min - 0.5)) { min = P; best = o.gi; } });
+      if (keep === undefined) delete cxOf[d.w]; else cxOf[d.w] = keep;
+      if (best != null) pk[key] = best;
+    } finally { autoBusy = false; }
+  });
+  return pk;
+}
 // quà Caring đã chọn của sản phẩm d ở số lượng q: [{ key, k, opt, same, price }]
 function caringPicks(d, q) {
   const c = caringOf(d); if (!c) return [];
-  const pk = cxOf[d.w] || {}, sameGi = GIFTS.findIndex(g => g.ty === 's' && g.k === d.b), out = [];
+  const pk = cxSel(d, q), sameGi = GIFTS.findIndex(g => g.ty === 's' && g.k === d.b), out = [];
   [['hi', c.hi], ['lo', c.lo]].forEach(([key, r]) => {
     if (!r || pk[key] == null) return;
     const k = caringSuat(d, q, r), opt = r.opts.find(o => o.gi === pk[key]); if (!(k > 0) || !opt) return;
@@ -1760,13 +1811,19 @@ function altPick(w, q) {
   const c = altCands(w, q); if (!c.length) return null;
   const chosen = c.find(x => x.gi === gkOf[w]); if (chosen) return chosen;
   if (ALT[w].best) return c.reduce((m, x) => x.value > m.value ? x : m);
-  return c[0];
+  if (!autoOn() || c.length < 2) return c[0];
+  autoBusy = true;
+  try {
+    let best = c[0], min = tryGift(w, c[0].gi, q);
+    c.slice(1).forEach(x => { const P = tryGift(w, x.gi, q); if (P != null && (min == null || P < min - 0.5)) { min = P; best = x; } });
+    return best;
+  } finally { autoBusy = false; }
 }
 const altName = (d, gi) => GIFTS[gi].ty === 's' ? 'cùng loại' : niceName(giftName(GIFTS[gi].l));
 /* Ô chọn quà (người dùng chọn 29/11/2026: bố cục mẫu 2 hai cột, khối nổi mẫu 3, nhãn "Rẻ nhất"). */
-function gkPrice(d0, q, gi) {   // giá cuối một đơn vị nếu chọn quà gi, mua q (đã gộp CTKM đặc biệt như số lớn trên thẻ)
+function gkPrice(d0, q, gi, quyOnly) {   // giá cuối một đơn vị nếu chọn quà gi, mua q (đã gộp CTKM đặc biệt như số lớn trên thẻ; quyOnly: ô ở tab Quý)
   const w = d0.w, keep = gkOf[w]; gkOf[w] = gi;
-  const b = bothCalc(d0, q), r = calcQuy(d0, q);
+  const b = quyOnly ? null : bothCalc(d0, q), r = calcQuy(d0, q);
   if (keep == null) delete gkOf[w]; else gkOf[w] = keep;
   return b ? b.P : (!r.miss && !r.skip && r.P != null ? r.P : null);
 }
@@ -1781,10 +1838,10 @@ function gkCards(list, head, hcls) {
       (x.P != null ? '<b class="gk-p">' + fmt(x.P) + (re ? '<u class="gk-re">Rẻ nhất</u>' : '') + '</b>' : '') + '</button>'; }).join(''), hcls);
 }
 // hàng nút đổi quà (chỉ khi đang có từ 2 cách)
-function altBtns(w, n) {
+function altBtns(w, n, quyOnly) {
   const c = altCands(w, n); if (c.length < 2) return '';
   const cur = altPick(w, n), d = DW[w];
-  return gkCards(c.map(x => ({ attr: 'data-gk="' + w + ':' + x.gi + '"', name: 'Tặng ' + x.k + ' ' + altName(d, x.gi), P: gkPrice(d, n, x.gi), on: !!cur && cur.gi === x.gi })), '✓ Chọn quà CTKM quý (chỉ một loại) <span>· giá/' + esc(pUnit(d)) + '</span>');
+  return gkCards(c.map(x => ({ attr: 'data-gk="' + w + ':' + x.gi + '"', name: 'Tặng ' + x.k + ' ' + altName(d, x.gi), P: gkPrice(d, n, x.gi, quyOnly), on: !!cur && cur.gi === x.gi })), '✓ Chọn quà CTKM quý (chỉ một loại) <span>· giá/' + esc(pUnit(d)) + '</span>');
 }
 function qtierAt(d, q) {
   if (!d._opt && ALT[d.w]) { const a = altPick(d.w, q); if (a && !a.base) return { f: a.f, opts: [{ gi: a.gi, n: 1 }] }; }
@@ -1807,7 +1864,7 @@ function calcQuyRaw(d, F) {
     if (tier.all) {   // nhận tất cả quà: N = số suất, tên ghép "A + 1 B", tiền quà = tổng
       po = ''; N = sq;
       tier.opts.forEach((o, i) => { const g = GIFTS[o.gi]; if (!(g.p > 0)) miss = true; else cost += sq * o.n * g.p; allName += (i ? ' + ' + sq * o.n + ' ' : '') + giftName(g.l); });
-    } else { const o = tier.opts.find(x => x.gi === gkOf[d.w]) || tier.opts[0]; po = GIFTS[o.gi].l; pn = o.n; }
+    } else { const o = tier.opts.find(x => x.gi === gkSel(d.w)) || tier.opts[0]; po = GIFTS[o.gi].l; pn = o.n; }
   }
   if (po && pn > 0) {
     N = sq * pn;
@@ -1945,6 +2002,10 @@ function cardKm(d) {
     const r = calcQuy(d, q);
     if (keep !== undefined) progOf[d.w] = keep;
     out.q = q; out.P = at.P;
+    if (comboOn(d) && !r.miss && !r.skip && r.P != null) {   // hai dòng: giá chỉ quý, và giá quý + đặc biệt (người dùng chốt 04/12/2026)
+      const q2 = Math.max(q, Math.min(...comboProgs(d).map(p => specNeed(e, p)))), a2 = q2 === q ? at : comboAt(d, q2);
+      if (a2.both && a2.P != null) { out.P = r.P; out.q2 = q2; out.P2 = a2.P; }
+    }
     const bits = [];
     if (r.N > 0) bits.push('tặng ' + r.N + ' ' + (/^✓/.test(e.o || '') ? 'cùng loại' : niceName(giftName(r.giftName))));
     if (e.h > 0) bits.push('CK ' + +(e.h * 100).toFixed(2) + '%');
@@ -1994,7 +2055,8 @@ function card(d) {
     '<div class="crow">' +
       '<div class="cname"><div class="nm">' + esc(shortName(d)) + '</div>' + (spec ? '<div class="spec">' + spec + '</div>' : '') +
         '<div class="cprice"><span class="price">' + fmt(d.c) + '</span><span class="unit">/' + esc(d.u || 'sp') + '</span></div>' +
-        (km.P != null ? '<div class="cgc">Mua ' + km.q + ', giá cuối <b>' + fmt(km.P) + '</b>' + (pUnit(d) !== (d.u || 'sp') ? '/' + esc(pUnit(d)) : '') + '</div>' : '') + '</div>' +
+        (km.P2 != null ? '<div class="cgc">Quý: mua ' + km.q + ', giá cuối <b>' + fmt(km.P) + '</b>' + (pUnit(d) !== (d.u || 'sp') ? '/' + esc(pUnit(d)) : '') + '</div><div class="cgc cgc-db">Quý + đặc biệt: mua ' + km.q2 + ', giá cuối <b>' + fmt(km.P2) + '</b>' + (pUnit(d) !== (d.u || 'sp') ? '/' + esc(pUnit(d)) : '') + '</div>'
+          : km.P != null ? '<div class="cgc">Mua ' + km.q + ', giá cuối <b>' + fmt(km.P) + '</b>' + (pUnit(d) !== (d.u || 'sp') ? '/' + esc(pUnit(d)) : '') + '</div>' : '') + '</div>' +
       '<div class="stepper" role="group" aria-label="Số lượng">' +
         '<button type="button" data-act="dec" aria-label="Giảm"' + (n <= 0 || VARIANTS[d.w] ? ' disabled' : '') + '>−</button>' +
         '<input type="number" inputmode="numeric" min="0" step="1" value="' + n + '" aria-label="Số lượng ' + esc(shortName(d)) + '"' + (VARIANTS[d.w] ? ' readonly' : '') + '>' +
@@ -2302,7 +2364,7 @@ function finalLine(d0, n) {
   if (cr && !excl) {   // Hada Labo dòng Caring: hai suất riêng (900k kem, 450k Micellar), mỗi luật một hàng nút chọn quà
     [['hi', cr.hi], ['lo', cr.lo]].forEach(([key, rl]) => {
       if (!rl) return;
-      const k = caringSuat(d, n, rl), sel = (cxOf[d.w] || {})[key];
+      const k = caringSuat(d, n, rl), sel = cxSel(d, n)[key];
       const btnsH = rl.opts.map(o => '<button type="button" class="thrbtn cxb' + (sel === o.gi ? ' on' : '') + '" data-cx="' + d.w + ':' + key + ':' + o.gi + '"' + (k > 0 ? '' : ' disabled') + '>' + '<span class="gk-n">' + (k > 0 ? 'Tặng ' + k * o.n + ' ' : '') + esc(giftName(o.label).replace(/\s*\(.*$/, '')) + '</span></button>').join('');
       const up = caringTop(d.w, rl), over = !!up && n * cNet(d) >= up.thr - 1e-9, note = !isCaringRule(rl) ? ' (suất riêng): ' : (key === 'hi' ? ' (chọn kem thì THAY quà cùng loại): ' : ' (chỉ khi chưa đủ 900.000đ): ');
       rows.push(gkBox((k > 0 ? '✓ ' : '') + ruleLabel(rl) + ' ' + fmt(rl.thr) + note + (k > 0 ? 'được ' + k + ' suất · chọn quà:' : (over ? 'đã lên mốc ' + fmt(up.thr) : 'chưa đủ mức')) , btnsH, 'cf-row ' + (k > 0 ? 'ok' : 'mute')));
@@ -2311,7 +2373,7 @@ function finalLine(d0, n) {
   { const go = excl || (both && both.swap) ? [] : gOptsOf(d0);   // chọn quà của luật "bất kỳ" (một sản phẩm đủ mốc E): mỗi suất 1 quà
     const tm = QTIER[d.w] && QTIER[d.w].tiers.find(x => !x.all && x.opts.length > 1), atTm = !!tm && qtierAt(d, n) === tm;
     if (go.length > 1 && (kind === 'money' || atTm)) {
-      const k = atTm ? Math.floor(n / tm.f + 1e-9) : Math.floor(n * cNet(d) / d.e + 1e-9), sel = gkPick(d0) ? gkOf[d.w] : (atTm ? tm.opts[0].gi : (d.n > 0 ? (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi : undefined));
+      const k = atTm ? Math.floor(n / tm.f + 1e-9) : Math.floor(n * cNet(d) / d.e + 1e-9), sel = gkPick(d0) ? gkSel(d.w) : (atTm ? tm.opts[0].gi : (d.n > 0 ? (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi : undefined));
       const head = (k > 0 ? '✓ ' : '') + 'Chọn quà CTKM quý (mỗi suất 1 quà)' + (k > 0 ? ': ' + k + ' suất <span>· giá/' + esc(pUnit(d)) + '</span>' : ': chưa đủ mức');
       const cards = gkCards(go.map(o => ({ attr: 'data-gk="' + d.w + ':' + o.gi + '"', name: (k > 0 ? 'Tặng ' + k * o.n + ' ' : '') + (o.same ? 'cùng loại' : niceName(giftName(GIFTS[o.gi].l))), P: k > 0 ? gkPrice(d0, n, o.gi) : null, on: sel === o.gi })), head, 'cf-row ' + (k > 0 ? 'ok' : 'mute'));
       rows.push(cards);
@@ -2386,7 +2448,7 @@ function expText(iso) {
    Khách trả = tiền sau CK trừ quà quý chéo (như dòng thường); quà của chương trình đặc biệt chỉ trừ vào GIÁ CUỐI (giữ quy tắc Lipcare). */
 const regOnly = p => /\bKEY\b/i.test(p.title);
 function bothCalc(d, n) {
-  if (!d || !(n > 0)) return null;
+  if (!d || !(n > 0) || progOf[d.w] === 'qq') return null;   // chọn ở tab Quý: phiếu chỉ tính CTKM quý (người dùng chốt 04/12/2026)
   const list = specialsOf(d.w).filter(p => p.fixed == null && !(p.e && daysLeft(p.e) < 0));
   const pg = progOf[d.w], chosen = pg && pg !== 'q' ? list.find(x => (x.lab || x.title) === pg) : null;
   const enough = p => { const need = specNeed(d, p); return need > 0 && n >= need; };
@@ -2401,7 +2463,7 @@ function bothCalc(d, n) {
   if (!best) return null;
   const { p, r } = best, pri = specPrimary(d, p), k = specTimes(d, p, n);
   const swap = !!(p.stack && p.qg && giftIdx(p.qg) !== '');
-  const q = !p.stack ? null : swap ? calcQuyRaw(Object.assign({}, effOf(d), { o: p.qg, n: d.n > 0 ? d.n : 0 }), n) : plain;
+  const q = !p.stack ? null : swap ? calcQuyRaw(Object.assign({}, effOf(d), { o: p.qg, n: d.n > 0 ? d.n : 0 }), n) : keepQuyGift(p, d.w, () => calcQuy(d, n));
   const I = p.ck || 0, sp = r.parts.filter(t => !/^CTKM quý|^CK CTKM quý/.test(t)).map(t => t.replace(/^CK đặc biệt /, 'CK '));
   const pay = swap ? q.L * (1 - I) : r.L;   // khách trả không trừ giá trị quà
   return { p, name: p.lab || p.title, P: r.P, units: r.units, n: pri && pri.gift ? pri.n * k : 0, gift: pri && pri.gift ? giftName(pri.gift.l) : '', sp, ck: I,
@@ -2452,7 +2514,7 @@ function comboTable(d) {
   const n = qtyOf[d.w] || 0, u = esc(d.u || 'sp'), pu = esc(pUnit(d));
   const rows = comboQtys(d).map(q => comboAt(d, q));
   const ps = rows.filter(r => r.P != null).map(r => r.P), min = Math.min(...ps), same = rows.length > 1 && ps.every(x => Math.abs(x - ps[0]) < 0.5);
-  const body = rows.map(r => '<button type="button" class="thrbtn chip rowb' + (n === r.q ? ' on' : '') + '" data-set="' + d.w + '" data-n="' + r.q + '" data-prog="q">' +
+  const body = rows.map(r => '<button type="button" class="thrbtn chip rowb' + (n === r.q && progOf[d.w] !== 'qq' ? ' on' : '') + '" data-set="' + d.w + '" data-n="' + r.q + '" data-prog="q">' +
     '<span class="tb-q">' + r.q + '</span><span class="tb-g">' + comboTags(d, r.parts) + (r.units > r.q ? '<small>nhận ' + r.units + ' ' + u + '</small>' : '') + '</span>' +
     '<span class="tb-p"><b>' + (r.P != null ? fmt(r.P) : 'Thiếu giá quà') + '</b><small>trả ' + fmt(r.pay) + '</small>' +
     (!same && rows.length > 1 && r.P != null && r.P <= min + 0.5 ? '<i>Rẻ nhất</i>' : '') + '</span></button>').join('');
@@ -2551,7 +2613,10 @@ function specTimes(d, p, F) {
   const k = thr > 0 && d.c > 0 ? Math.floor(F * cNet(d) / thr + 1e-9) : (p.F > 0 ? Math.floor(F / p.F + 1e-9) : 1);
   return Math.max(1, k);
 }
-function specCalc(d, p, F) {
+/* Lipcare (chốt trước: quà quý của son thường là CHÍNH NÓ, thêm 1 Sheer Color): trong chương trình này không tự đổi quà quý sang quà rẻ hơn. */
+const keepQuyGift = (p, w, fn) => { if (!p || !/LIPCARE/i.test(p.title || '') || gkOf[w] != null) return fn(); const k = autoBusy; autoBusy = true; try { return fn(); } finally { autoBusy = k; } };
+function specCalc(d, p, ...rest) { return keepQuyGift(p, d && d.w, () => specCalcRaw(d, p, ...rest)); }
+function specCalcRaw(d, p, F) {
   if (!d || !p || p.fixed != null || !(F > 0)) return null;
   const M = d.m == null ? 1 : d.m, I = p.ck || 0;
   /* Phần CTKM QUÝ khi chương trình CỘNG với CT Quý (p.stack): dùng ĐÚNG bộ tính CTKM quý của App (calcQuyRaw): CK quý khi đủ mốc, quà quý theo suất TIỀN sau CK 1%, quà người dùng đã CHỌN
@@ -2665,10 +2730,11 @@ function specBodyHtml(v) {
   let h = p.stack && !regOnly(p) && comboOn(d) ? comboTable(DW[d.w]) : lvlTable(d, rows, prog);
   if (n > 0) {
     if (n < need) h += '<div class="tb-now">Đang đặt ' + n + ' ' + u + ': cần thêm ' + (need - n) + ' ' + u + ' để đủ mức.</div>';
+    else if (progOf[d.w] === 'qq') h += '<div class="tb-now">Phiếu đang chỉ tính CTKM quý (anh chọn ở tab Quý). Bấm một dòng ở bảng này để cộng cả CTKM đặc biệt.</div>';
     else { const r = specCalc(d, p, n); h += '<div class="tb-now thr-ok">✓ Đang đặt ' + n + ' ' + u + (r.P != null && !qtys.includes(n) ? ' · giá cuối ' + fmt(r.P) + '/' + pu : '') + ' · trả ' + fmt(r.pay) + '</div>'; }   /* số mua trùng một dòng thì giá đã có trong bảng */
   }
   const cr = p.stack && n >= need ? caringOf(d) : null;
-  if (cr) { const miss = [['hi', cr.hi], ['lo', cr.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !(cxOf[d.w] || {})[k]);
+  if (cr) { const miss = [['hi', cr.hi], ['lo', cr.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !cxSel(d, n)[k]);
     if (miss.length) h += '<div class="spc-s warn-t">Còn quà CTKM quý (' + (isCaringRule(cr.hi) ? 'dòng Caring' : 'luật nhóm rửa mặt/tẩy trang') + ' ' + miss.map(([k, rl]) => fmt(rl.thr)).join(', ') + ') chưa chọn: chọn ở thẻ CTKM quý để cộng vào giá.</div>'; }
   if (sb) { const st = subStat(sb); h += '<div class="pb-ways"><button type="button" class="px-mix pb-way" data-pmix="' + d.w + '" data-sid="' + esc(sb.id) + '"><b>Đơn Hỗn Hợp ›</b><small>' +
     (st.ok ? '✓ đơn đã đủ mốc' : (st.t > 0 ? 'còn thiếu ' : 'đủ ') + esc(fmtMix(sb, st.t > 0 ? st.rest : sb.thr))) + '</small></button></div>'; }
@@ -2712,7 +2778,7 @@ function specialLines(d) {
       const rn = n >= need ? specCalc(d, p, n) : null;   // giá cuối ở số lượng đang đặt (khi đã đủ mức)
       if (rn) box = '<div class="spc"><b>' + (rn.P != null ? 'Giá cuối theo chương trình này: ' + fmt(rn.P) + '<small> /' + esc(pUnit(d)) + '</small>' : 'Chưa tính được giá cuối (thiếu giá quà)') + '</b>' +
         '<div class="spc-s">' + n + ' ' + esc(d.u || 'sp') + (rn.units > n ? ' + tặng ' + (rn.units - n) + ' ' + esc(d.u || 'sp') : '') + ' · thanh toán ' + fmt(rn.pay) + (rn.parts.length ? ' · gồm: ' + esc(rn.parts.join(' · ')) : '') + (p.stack ? (rn.parts.some(t => /CTKM quý/.test(t)) ? '' : ' · đã cộng CTKM quý: chưa đủ mức quý nên chưa có quà hoặc CK quý') : ' · KHÔNG cộng CTKM quý nên không có quà và CK của CTKM quý') + '</div>' +
-        (() => { const cr = p.stack ? caringOf(d) : null; if (!cr) return ''; const miss = [['hi', cr.hi], ['lo', cr.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !(cxOf[d.w] || {})[k]); return miss.length ? '<div class="spc-s warn-t">Còn quà CTKM quý (' + (isCaringRule(cr.hi) ? 'dòng Caring' : 'luật nhóm rửa mặt/tẩy trang') + ' ' + miss.map(([k, rl]) => fmt(rl.thr)).join(', ') + ') chưa chọn: chọn ở thẻ CTKM quý để cộng vào giá.</div>' : ''; })() + '</div>';
+        (() => { const cr = p.stack ? caringOf(d) : null; if (!cr) return ''; const miss = [['hi', cr.hi], ['lo', cr.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !cxSel(d, n)[k]); return miss.length ? '<div class="spc-s warn-t">Còn quà CTKM quý (' + (isCaringRule(cr.hi) ? 'dòng Caring' : 'luật nhóm rửa mặt/tẩy trang') + ' ' + miss.map(([k, rl]) => fmt(rl.thr)).join(', ') + ') chưa chọn: chọn ở thẻ CTKM quý để cộng vào giá.</div>' : ''; })() + '</div>';
       if (hasGift && need > 1) act = chipsHtml(d, [1, 2, 3].map(k => ({ qty: qk(k), sub: k + ' suất', price: specPriceTxt(d, specCalc(d, p, qk(k))) })), prog);
       else act = (n >= need ? '<span class="thr-ok">✓ Đủ mức (riêng sản phẩm này)</span>' : '') + (n !== need ? setBtn(d, need, prog, specPriceTxt(d, specCalc(d, p, need))) : '');
     }
@@ -2794,7 +2860,9 @@ function thrLineBase(d0, n) {
   }
   const reached = kind === 'money' ? n * cNet(d) >= d.e - 1e-9 : n >= need;
   const rr = calcQuy(d, need);
-  const gop = comboOn(d0);   // có chương trình đặc biệt cộng cùng: mọi giá trong tab là giá đã gồm cả hai
+  const gop = false;   // tab Quý CHỈ có CTKM quý (người dùng chốt 04/12/2026, thay bảng gộp 30/11 ở tab này); bảng gộp chỉ còn ở tab Đặc biệt
+  const combo = comboOn(d0), pb = combo && n > 0 && progOf[d.w] !== 'qq' ? bothCalc(d0, n) : null;
+  const phieuNote = pb ? '<div class="qt-note">Phiếu đang cộng cả CTKM đặc biệt: khách trả ' + fmt(pb.pay) + '. Bấm một dòng ở đây nếu chỉ muốn tính CTKM quý.</div>' : '';
   const atP = (q, r) => gop ? comboAt(d0, q).P : (!r.skip && !r.miss ? r.P : null);
   const atNeed = !reached && atP(need, rr) != null ? ' · giá cuối ' + fmt(atP(need, rr)) + '/' + esc(pUnit(d)) : '';
   const text = '<span>' + (reached ? okLabel : label + atNeed) + noteGia + '</span>';
@@ -2808,21 +2876,22 @@ function thrLineBase(d0, n) {
   if (ALT[d.w]) {
     const a = ALT[d.w], keep = gkOf[d.w], gi = GIFTS.findIndex(g => g.l === a.gifts[0]);
     gkOf[d.w] = gi; const r = calcQuy(d0, a.f); if (keep == null) delete gkOf[d.w]; else gkOf[d.w] = keep;
-    alt = '<div class="thr-ok">Mua ' + a.f + ' ' + u + ': được chọn 1 ' + esc(a.gifts.map(l => niceName(giftName(l))).join(' hoặc ')) + (!r.miss && r.P != null ? ' · giá cuối ' + fmt(gop ? gkPrice(d0, a.f, gi) : r.P) + '/' + esc(pUnit(d)) : '') + '</div>' + altBtns(d.w, qtyOf[d.w] || 0);
+    alt = '<div class="thr-ok">Mua ' + a.f + ' ' + u + ': được chọn 1 ' + esc(a.gifts.map(l => niceName(giftName(l))).join(' hoặc ')) + (!r.miss && r.P != null ? ' · giá cuối ' + fmt(gop ? gkPrice(d0, a.f, gi) : r.P) + '/' + esc(pUnit(d)) : '') + '</div>' + '<div class="qt-gk">' + altBtns(d.w, qtyOf[d.w] || 0, true) + '</div>';
   }
   /* 29/11/2026: các quà được chọn mỗi suất (kể cả "tặng cùng loại") hiện sẵn trong tab Quý, kèm giá cuối của từng cách */
   let chon = '';
   const go = kind === 'money' && !ALT[d.w] ? gOptsOf(d0) : [];
   if (go.length > 1) {
-    const keep = gkOf[d.w], sel = keep != null ? keep : (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi;
-    chon = gkCards(go.map(o => ({ attr: 'data-gk="' + d.w + ':' + o.gi + '"', name: (o.n > 1 ? o.n + ' × ' : '') + (o.same ? 'Cùng loại' : niceName(giftName(GIFTS[o.gi].l))), P: gkPrice(d0, need, o.gi), on: sel === o.gi })),
+    const sel = gkSel(d.w) != null ? gkSel(d.w) : (go.find(o => GIFTS[o.gi].l === d0.o) || {}).gi;
+    chon = gkCards(go.map(o => ({ attr: 'data-gk="' + d.w + ':' + o.gi + '"', name: (o.n > 1 ? o.n + ' × ' : '') + (o.same ? 'Cùng loại' : niceName(giftName(GIFTS[o.gi].l))), P: gkPrice(d0, need, o.gi, true), on: sel === o.gi })),
       'Chọn 1 quà mỗi suất <span>· giá/' + esc(pUnit(d)) + ' khi mua ' + need + '</span>', 'thr-chon');
+    chon = '<div class="qt-gk">' + chon + '</div>';
   }
   /* tên nhóm đứng trước điều kiện, giống phần mềm công ty */
   const nhom = String(d.g || '').replace(/^\d+[A-Z]?\.\s*/, '').toUpperCase().replace(/^(?!NHÓM )/, 'NHÓM ');
   const box = lines => origBox(lines.map(r => d.g && /^(mua|đơn)/i.test(r) ? nhom + ' - ' + r : r));
   const quyAcc = (own, sumOwn, cls) => {
-    own = low + own + chon + alt;
+    own = low + own + phieuNote + chon + alt;
     if (!gsub) return '<div class="' + cls + '">' + own + box(rl) + '</div>';
     return accWrap(d, 'q', 'own', 'q', '① Mua riêng sản phẩm này', '', sumOwn, own + box(ownL.length ? ownL : rl), 'own') +
       accWrap(d, 'q', 'grp', 'q', '② Mua chung ' + gsub.members.size + ' sản phẩm', '', groupSummary(d, gsub), gb + box(grpL), 'own');
@@ -3342,6 +3411,10 @@ function mixPinfoResult(sub, usedWs) {
     gross: lines.reduce((a, l) => a + l.gross, 0), pay: lines.reduce((a, l) => a + l.pay, 0), warn: lines.some(l => l.miss) ? 'Thiếu giá quà của CTKM quý' : null };
 }
 function mixProgResult(sub, usedWs) {
+  if (!/LIPCARE/i.test(sub.name || '')) return mixProgResultRaw(sub, usedWs);
+  const k = autoBusy; autoBusy = true; try { return mixProgResultRaw(sub, usedWs); } finally { autoBusy = k; }   // Lipcare: quà quý của son giữ chính nó
+}
+function mixProgResultRaw(sub, usedWs) {
   /* chỉ lấy dòng chương trình đúng điều kiện của nhóm này (một chương trình có thể có nhiều điều kiện khác CK) */
   const anyC = sub.id.endsWith('#any') ? MIX_ANY[sub.name] : null;
   const ofProg = PROGS.filter(p => 'p' + p.num + ':' + p.title === sub.prog);
@@ -3915,14 +3988,14 @@ function renderCart() {
     if (qN > 0) { addGift(qN, qName); if (r.miss) g += note(' bad', 'Thiếu giá quà ' + esc(qName)); }
     else if (hasQuy(d) && !(both && !both.p.stack)) g += note(' mute', 'Chưa đủ ' + (effOf(d).e > 0 ? fmt(effOf(d).e) : effOf(d).f + ' ' + esc(d.u || 'sp')) + ' để nhận quà' + (caringOf(d) ? ' cùng loại' : ''));
     (both && !both.p.stack ? [] : r.cx || []).forEach(x => { addGift(x.n, giftName(x.opt.label)); if (!x.same && !(x.price > 0)) g += note(' bad', 'Thiếu giá quà ' + esc(giftName(x.opt.label))); });
-    { const cr0 = both && !both.p.stack ? null : caringOf(d); if (cr0) { const miss0 = [['hi', cr0.hi], ['lo', cr0.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !(cxOf[d.w] || {})[k]); if (miss0.length) g += note(' mute', 'Đủ mốc ' + (isCaringRule(cr0.hi) ? 'Caring' : 'nhóm rửa mặt/tẩy trang') + ' ' + miss0.map(([k, rl]) => fmt(rl.thr)).join(', ') + ': chọn quà ở Chi tiết'); } }
+    { const cr0 = both && !both.p.stack ? null : caringOf(d); if (cr0) { const miss0 = [['hi', cr0.hi], ['lo', cr0.lo]].filter(([k, rl]) => rl && !(k === 'hi' && isCaringRule(rl)) && caringSuat(d, n, rl) > 0 && !cxSel(d, n)[k]); if (miss0.length) g += note(' mute', 'Đủ mốc ' + (isCaringRule(cr0.hi) ? 'Caring' : 'nhóm rửa mặt/tẩy trang') + ' ' + miss0.map(([k, rl]) => fmt(rl.thr)).join(', ') + ': chọn quà ở Chi tiết'); } }
     if (both) both.sp.forEach(t => {
       let m;
       if ((m = /^tặng (\d+) (.+)$/.exec(t))) addGift(+m[1], m[2]);
       else if (/^CK /.test(t)) ck += ' <em class="pd-ck">' + esc(t) + '</em>';
       else g += note('', esc(capFirst(t)) + ' (' + esc(both.name) + ')');
     });
-    if (progOf[d.w] && progOf[d.w] !== 'q' && !(both && progOf[d.w] === both.name)) g += note(' spec', 'Đơn theo CTKM đặc biệt: ' + esc(progOf[d.w]) + ' · chưa đủ mức nên giá chưa gồm ưu đãi chương trình này');
+    if (progOf[d.w] && progOf[d.w] !== 'q' && progOf[d.w] !== 'qq' && !(both && progOf[d.w] === both.name)) g += note(' spec', 'Đơn theo CTKM đặc biệt: ' + esc(progOf[d.w]) + ' · chưa đủ mức nên giá chưa gồm ưu đãi chương trình này');
     addLine(d, cline(esc(shortName(d)), qtyTxt + (shownP != null ? ', ' + gc(shownP, d) : '') + ck, fmt(linePay), g));
   });
   Object.keys(packOf).forEach(t => {
@@ -4200,11 +4273,13 @@ document.addEventListener('click', e => {
   if (b.dataset.gk !== undefined) {   // chọn quà của luật "bất kỳ" ở màn một sản phẩm
     const [w, gi] = b.dataset.gk.split(':'); const wn = +w, g = +gi;
     if (gkOf[wn] === g) delete gkOf[wn]; else gkOf[wn] = g;
+    if (b.closest('.qt-gk') && DW[wn] && comboOn(DW[wn]) && (qtyOf[wn] || 0) > 0) progOf[wn] = 'qq';   // chọn quà ở tab Quý: phiếu chỉ tính CTKM quý
     saveCart(); renderCart(); renderCatalog(); return;
   }
   if (b.dataset.cx !== undefined) {   // chọn / bỏ quà của luật Caring
     const [w, key, gi] = b.dataset.cx.split(':'); const wn = +w, g = +gi, cur = cxOf[wn] || {};
-    cxOf[wn] = Object.assign({}, cur, { [key]: cur[key] === g ? null : g }); if (cxOf[wn][key] == null) delete cxOf[wn][key];
+    const dang = DW[wn] ? cxSel(DW[wn], qtyOf[wn] || 0)[key] : cur[key];
+    cxOf[wn] = Object.assign({}, cur, { [key]: dang === g ? -1 : g });   // bỏ chọn quà đang dùng: -1 = giữ quà cùng loại, không tự chọn lại
     saveCart(); renderCart(); renderCatalog(); return;
   }
   if (b.dataset.resetprog !== undefined) {   // quay lại tính theo CTKM quý
@@ -4242,6 +4317,7 @@ document.addEventListener('click', e => {
     const w = +b.dataset.set, ps = b.closest('.ps-card'), top = ps ? ps.scrollTop : 0;
     if (ps) popen.add(w); else popen.delete(w);   // trong ngăn: bảng KHÔNG tự đóng, dòng vừa bấm sáng lên, bấm "Xong" mới đóng (người dùng chọn Ý 1, 28/11/2026)
     progOf[w] = b.dataset.prog || 'q';
+    if (progOf[w] === 'q' && !b.closest('.gop') && DW[w] && comboOn(DW[w])) progOf[w] = 'qq';   // dòng ở tab Quý (không phải bảng gộp)
     if (b.dataset.opt !== undefined) optOf[w] = +b.dataset.opt;   // chọn ưu đãi của CTKM quý (Selsun 60ml, Gokujyun)
     setQty(w, +b.dataset.n);
     if (ps) document.querySelectorAll('.card[data-w="' + w + '"] .ps-card').forEach(x => { x.scrollTop = top; });
