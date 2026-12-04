@@ -1390,6 +1390,23 @@ body{background:var(--bg)}
 .rs-opts.rs-list .rsv-line{display:block;padding-left:21px;text-align:left;font-size:12.5px;font-weight:500;color:var(--muted)}
 .rsv-best{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#14233F;color:#fff;font-style:normal;font-size:11px;font-weight:700}
 
+/* Ô tìm trong từng nhãn hàng (người dùng chốt 04/12/2026): đầu trang không còn ô tìm; nhãn đang mở có tên nhãn + ô tìm dính trên cùng khi cuộn. */
+.topstrip{position:sticky;top:0;z-index:30;height:env(safe-area-inset-top,0px);background:#14233F;margin:0 -16px}
+.searchbar{position:static;padding-top:0;padding-bottom:6px}
+.hero{border-radius:6px;margin-bottom:8px}
+.bsr-top{position:sticky;top:var(--sbh,0px);z-index:15;background:#fff;box-shadow:0 6px 12px rgba(20,35,63,.12);border-radius:inherit}
+#catalog .bsr-top .grp-h{position:static}
+.bsr-box{display:flex;align-items:center;gap:8px;margin:0 10px 10px;padding:0 12px;min-height:46px;border:1.5px solid #14233F;border-radius:8px;background:#fff}
+.bsr-ico{color:#4A5875;font-size:18px}
+.bsr-in{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;background:transparent;color:#14233F;min-height:42px}
+.bsr-in::placeholder{color:#5B6782}
+.bsr-in::-webkit-search-cancel-button{display:none}
+.bsr-box:focus-within{box-shadow:0 0 0 3px rgba(20,35,63,.18)}
+.bsr-clr{flex:none;width:40px;height:40px;margin-right:-8px;border:0;border-radius:50%;background:#E6EAF1;color:#14233F;font-size:15px}
+.bsr-n{padding:0 14px 8px;font-size:12.5px;color:#4A5875}
+@media (max-width:1023px){ .hero{margin:0 -16px 8px;border-radius:0;padding-top:10px;padding-bottom:10px} }
+
+
 </style>
 </head>
 <body>
@@ -1403,10 +1420,8 @@ body{background:var(--bg)}
     <div class="hero-sum"><small id="heroCnt">Đơn trống</small><b id="heroPay">0đ</b></div>
   </header>
 
+  <div class="topstrip" aria-hidden="true"></div>
   <div class="searchbar">
-    <div class="tim"><label class="search"><span class="ico" aria-hidden="true">⌕</span>
-      <input id="q" type="search" placeholder="Tìm sản phẩm hoặc nhóm…" autocomplete="off" aria-label="Tìm sản phẩm">
-    </label></div>
     <div class="vseg" role="group" aria-label="Cách xem">
       <button type="button" class="on" data-v="brand" aria-pressed="true">Theo nhãn hàng</button>
       <button type="button" data-v="prog" aria-pressed="false">Theo chương trình <i id="vExp" class="vexp" hidden></i></button>
@@ -3208,7 +3223,7 @@ function pickHtml(title, items) {   // items: { attr, on, name, val }
   return '<div class="rs-pick"><small>' + title + '</small><div class="rs-opts rs-list">' + items.map(x => '<button type="button" class="rs-opt' + (x.on ? ' on' : '') + '" ' + x.attr + '><span class="gk-n">' + esc(x.name) + '</span>' +
     (x.val > 0 ? '<span class="rsv-line">Quà trị giá ' + fmt(x.val) + (x.val > top - 1 ? ' <em class="rsv-best">Lợi nhất</em>' : '') + '</span>' : '<span class="rsv-line">Thiếu giá quà</span>') + '</button>').join('') + '</div></div>';
 }
-const isWashRule = r => /rửa mặt và dòng nước tẩy trang|bất kỳ dòng rửa mặt Acnes/i.test(r.name);
+const isWashRule = r => /rửa mặt và dòng nước tẩy trang|bất kỳ dòng rửa mặt Acnes|trị mụn/i.test(r.name);   // gồm cả trị mụn 320.000đ (chốt 04/12: chỉ nhận theo một cách)
 const WASH_SAME = -10, WASH_SPLIT = -100;
 function washPlan(r, ws) {
   const sum = a => a.reduce((t, w) => t + qtyOf[w] * cNet(DW[w]), 0);
@@ -3248,7 +3263,7 @@ function washHtml(res) {
 }
 function washOne(wp) {
   const ch = washChoices(wp); if (ch.length < 2) return '';
-  return pickHtml('Chọn quà rửa mặt:', ch.map(c => ({ attr: 'data-mxpick="' + esc(wp.r.key) + '|' + c.v + '"', on: c.v === wp.cur, name: c.label, val: c.val })));
+  return pickHtml('Chọn quà của nhóm:', ch.map(c => ({ attr: 'data-mxpick="' + esc(wp.r.key) + '|' + c.v + '"', on: c.v === wp.cur, name: c.label, val: c.val })));
 }
 function mixRuleResult(sub, usedWs) {
   const rules = RULES.filter(r => usedWs.some(w => r.members.includes(w)));
@@ -3775,6 +3790,25 @@ function progHtml() {
   return shown || topOn ? out.join('') : '<div class="empty">Không tìm thấy chương trình phù hợp.</div>';
 }
 
+/* Ô tìm sản phẩm nằm TRONG từng nhãn hàng đang mở (người dùng chốt 04/12/2026; bỏ ô tìm chung ở đầu trang, không tìm một lúc trên mọi nhãn, "Theo chương trình" không có ô tìm).
+   Gõ chỉ ẩn/hiện thẻ tại chỗ (không vẽ lại, bàn phím không bị đóng); vẽ lại danh sách thì áp lại chữ đang gõ. Đóng nhãn thì xóa chữ. */
+const brandQ = {};
+const brandTitle = n => n === 'HADALABO' ? 'Hada Labo' : /-/.test(n) ? n : n.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+function brandSearchHtml(name) {
+  const v = brandQ[name] || '';
+  return '<label class="bsr-box"><span class="bsr-ico" aria-hidden="true">⌕</span><input class="bsr-in" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm trong ' + esc(brandTitle(name)) + '…" aria-label="Tìm sản phẩm trong ' + esc(brandTitle(name)) + '" value="' + esc(v) + '">' +
+    '<button type="button" class="bsr-clr" data-bsrclr="1" aria-label="Xóa chữ đang tìm"' + (v ? '' : ' hidden') + '>✕</button></label><div class="bsr-n" role="status" hidden></div>';
+}
+function applyBrandQ(sec) {
+  const name = sec.dataset.bn, v = (brandQ[name] || '').trim(), kw = norm(v).split(/\s+/).filter(Boolean), body = sec.querySelector('.grp-b');
+  let n = 0;
+  body.querySelectorAll('.card[data-w]').forEach(c => { const d = DW[+c.dataset.w], hit = !kw.length || (!!d && kw.every(k => norm(d.t).includes(k))); c.hidden = !hit; if (hit) n++; });
+  [...body.children].forEach(x => { x.hidden = kw.length > 0 && !(x.classList.contains('sub') && x.querySelector('.card:not([hidden])')); });
+  body.querySelectorAll('.sub-h').forEach(x => { x.hidden = kw.length > 0; });
+  const info = sec.querySelector('.bsr-n'), clr = sec.querySelector('.bsr-clr');
+  if (info) { info.hidden = !kw.length; info.textContent = n ? n + ' sản phẩm có "' + v + '"' : 'Không có sản phẩm nào khớp "' + v + '" trong ' + brandTitle(name) + '.'; }
+  if (clr) clr.hidden = !v;
+}
 function renderCatalog() {
   if (viewMode === 'prog') { $('catalog').innerHTML = progHtml(); return; }
   const tree = brandTree();
@@ -3795,13 +3829,15 @@ function renderCatalog() {
     const packs = packRows(Object.values(b.items).flat());
     const total = members.length;
     const open = forced || openBrands.has(bi);
-    html.push('<section class="grp" id="b' + bi + '" style="--brand:' + col + '">' +
-      '<button type="button" class="grp-h" data-bi="' + bi + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+    const head = '<button type="button" class="grp-h" data-bi="' + bi + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="chev" aria-hidden="true">›</span>' + esc(b.name) +
-        '<small>' + total + ' SKU</small></button>' +
+        '<small>' + total + ' SKU</small></button>';
+    html.push('<section class="grp" id="b' + bi + '" data-bn="' + esc(b.name) + '" style="--brand:' + col + '">' +
+      (open && !forced ? '<div class="bsr-top">' + head + brandSearchHtml(b.name) + '</div>' : head) +
       '<div class="grp-b"' + (open ? '' : ' hidden') + '>' + mixBrandStrip(b) + subHtml + packs + '</div></section>');
   });
   $('catalog').innerHTML = shown ? html.join('') : '<div class="empty">Không tìm thấy sản phẩm phù hợp.</div>';
+  $('catalog').querySelectorAll('.grp[data-bn]').forEach(s => { if (s.querySelector('.bsr-in') && brandQ[s.dataset.bn]) applyBrandQ(s); });
 }
 
 
@@ -3812,17 +3848,19 @@ function syncFilters() {
   $('selTxt').textContent = (filterMode === 'cart' ? '✓ Chỉ hiện ' : 'Đang tra ') + cnt + ' sản phẩm' + (filterMode === 'cart' ? ' · bấm để hiện tất cả' : '');
 }
 
-// Chiều cao thanh tìm kiếm dính trên cùng: tiêu đề nhãn đang mở dính ngay dưới nó
+// Chiều cao dải che vùng đồng hồ, pin (dính trên cùng): tiêu đề nhãn đang mở và ô tìm dính ngay dưới nó
 function updateSbh() {
-  const sb = document.querySelector('.searchbar');
+  const sb = document.querySelector('.topstrip');
   if (sb) document.documentElement.style.setProperty('--sbh', sb.offsetHeight + 'px');
 }
 
-/* CTKM đặc biệt Hada Labo (đơn từ 320.000đ, CK 5%, cộng CTKM quý) TỰ vào phiếu khi đủ mốc nhờ gộp nhiều sản phẩm, không cần mở ngăn (người dùng chốt 04/12/2026).
-   Nhóm này đã gồm quà nhóm CTKM quý nên thay các nhóm ghép quý chỉ gồm sản phẩm Hada. Tôn trọng: đã bấm "Bỏ ghép", tự tay chọn nhóm khác, hoặc tính riêng đang lợi hơn. */
-function autoHada() {
-  const s = allSubs().find(x => x.kind === 'd' && x.tk === 'money' && /HADA LABO T\d/i.test(x.name));
-  if (!s || !subLive(s) || mixOptOut.has(s.id)) return;
+/* CTKM đặc biệt giảm CK theo mốc tiền, cộng CTKM quý, TỰ vào phiếu khi đủ mốc nhờ gộp nhiều sản phẩm, không cần mở ngăn:
+   Hada Labo (320.000đ, CK 5%), Acnes + Oxy (280.000đ, CK 3%), Sunplay (430.000đ, CK 4%), Lipice không màu (330.000đ, CK 5%) (người dùng chốt 04/12/2026).
+   Nhóm này đã gồm quà nhóm CTKM quý nên thay các nhóm ghép quý chỉ gồm sản phẩm của nó. Tôn trọng: đã bấm "Bỏ ghép", tự tay chọn nhóm khác, hoặc tính riêng đang lợi hơn. */
+const AUTO_SPEC = /HADA LABO T\d|ACNES \+ OXY|SUNPLAY T\d|LIPICE KHÔNG MÀU/i;
+function autoSpecials() { allSubs().filter(x => x.kind === 'd' && x.tk === 'money' && AUTO_SPEC.test(x.name)).forEach(autoSpecial); }
+function autoSpecial(s) {
+  if (!subLive(s) || mixOptOut.has(s.id)) return;
   const res = mixResult(s), good = !!(res && res.lines.length >= 2 && res.ok && mixOk(res) && (mixForced.has(s.id) || mixBetter(res)));
   if (mixApplied.includes(s.id)) { if (!good) { mixDrop(s.id); saveCart(); } return; }
   if (!good) return;
@@ -3831,7 +3869,7 @@ function autoHada() {
   clash.forEach(c => mixDrop(c.id)); mixApplied.push(s.id); saveCart();
 }
 function renderCart() {
-  autoHada();
+  autoSpecials();
   const lines = [], byBrand = new Map(), gifts = new Map(), giftWarn = [];
   const addGift = (n, name) => { if (!(n > 0) || !name) return; const label = capFirst(zaloName(name).replace('Không Màu', 'không màu').replace(/ Thường$/, ' thường')), k = norm(label); const g = gifts.get(k) || { n: 0, name: label }; g.n += n; gifts.set(k, g); };
   const addGiftTxt = t => { const m = /^(\d+)\s+(.+)$/.exec(t); if (m) addGift(+m[1], m[2]); };
@@ -4061,7 +4099,7 @@ document.addEventListener('click', e => {
   if (b.dataset.bi !== undefined) {   // bấm nhãn: gập/mở danh sách sản phẩm và pack
     const i = +b.dataset.bi;
     const wasOpen = openBrands.has(i);
-    if (wasOpen) openBrands.delete(i); else openBrands.add(i);
+    if (wasOpen) { openBrands.delete(i); const s = $('b' + i); if (s) delete brandQ[s.dataset.bn]; } else openBrands.add(i);
     renderCatalog();
     if (wasOpen) { const el = $('b' + i); if (el) el.scrollIntoView({ block: 'start' }); }   // gập nhãn dài: quay về đầu nhãn đó
     return;
@@ -4139,13 +4177,20 @@ document.addEventListener('click', e => {
   if (b.id === 'qsNext') { openQty(false); openSheet(true); return; }
   if (b.id === 'copy') { openOrderSheet(); return; }
   if (b.id === 'cartClose' || b.id === 'cartBack') { openSheet(false); return; }
-  if (b.id === 'cartStart') { openSheet(false); window.scrollTo(0, 0); const i = document.querySelector('input[type=search]'); if (i) i.focus(); return; }
+  if (b.id === 'cartStart') { openSheet(false); window.scrollTo(0, 0); return; }
+  if (b.dataset.bsrclr !== undefined) { const s = b.closest('.grp'), i = s.querySelector('.bsr-in'); delete brandQ[s.dataset.bn]; i.value = ''; applyBrandQ(s); i.focus(); return; }
   if (b.dataset.mxedit !== undefined) { openSheet(false); openMixSheet(b.dataset.mxedit); return; }
   if (b.dataset.swedit !== undefined) {   // Sửa (vuốt dòng): về thẻ sản phẩm, nhảy vào ô số lượng; thẻ chưa hiện thì tìm theo tên
     const w = +b.dataset.swedit; openSheet(false);
     const el = document.querySelector('.card[data-w="' + w + '"] .stepper input');
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); if (el.select) el.select(); }
-    else { const q = $('q'), d = DW[w]; if (q && d) { q.value = shortName(d); q.dispatchEvent(new Event('input', { bubbles: true })); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    else if (DW[w]) {   // thẻ đang ẩn: mở đúng nhãn của sản phẩm rồi nhảy tới
+      const bi = brandTree().findIndex(x => Object.values(x.items).some(a => a.includes(DW[w])));
+      if (viewMode !== 'brand') { const v = document.querySelector('.vseg button[data-v="brand"]'); if (v) v.click(); }
+      query = ''; if (bi >= 0) { openBrands.add(bi); delete brandQ[brandTree()[bi].name]; } renderCatalog();
+      const x = document.querySelector('.card[data-w="' + w + '"] .stepper input') || document.querySelector('.card[data-w="' + w + '"]');
+      if (x) { x.scrollIntoView({ block: 'center' }); if (x.focus) x.focus(); }
+    }
     return;
   }
   if (b.id === 'osClose') { closeOrderSheet(); return; }
@@ -4215,7 +4260,8 @@ document.addEventListener('focusin', e => {
 });
 window.addEventListener('scroll', () => { $('toTop').hidden = (window.scrollY || 0) < 700; }, { passive: true });
 window.addEventListener('resize', updateSbh);
-$('q').addEventListener('input', e => { query = e.target.value; renderCatalog(); });
+document.addEventListener('input', e => { const i = e.target; if (!i.classList || !i.classList.contains('bsr-in')) return; const s = i.closest('.grp'); brandQ[s.dataset.bn] = i.value; applyBrandQ(s); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('bsr-in')) e.target.blur(); });
 $('sheetBg').addEventListener('click', () => { openSheet(false); openQty(false); closeOrderSheet(); closeMixSheet(); });
 $('msQ').addEventListener('input', e => { const kw = norm(e.target.value).trim().split(/\s+/).filter(Boolean); document.querySelectorAll('#msList .msrow').forEach(r => { r.hidden = !kw.every(k => r.dataset.k.includes(k)); }); });
 
