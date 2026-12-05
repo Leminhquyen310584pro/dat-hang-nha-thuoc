@@ -1051,7 +1051,7 @@ body{font-feature-settings:"tnum" 0}
 .cx-btns .gk-n,.rs-opts .gk-n{display:flex;align-items:center;gap:6px}
 .cx-btns .gk-n::before,.rs-opts .gk-n::before{content:"";flex:none;width:15px;height:15px;box-sizing:border-box;border-radius:50%;border:2px solid #9DBBE0;background:#fff}
 .cx-btns .gk-p{display:flex;align-items:center;justify-content:space-between;gap:3px;padding-left:6px;font-size:15px;font-weight:700;color:#C2501F;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cx-btns .gk-re{text-decoration:none;background:#C2501F;color:#fff;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:99px;white-space:nowrap}
+.cx-btns .gk-re{text-decoration:none;background:#FFF4EC;color:#C2501F;border:1.5px solid #C2501F;font-weight:800;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:99px;white-space:nowrap}
 .cx-btns button.cxb.re{background:linear-gradient(180deg,#F4F9FF,#E3EFFD);border-color:#C5DBF5;box-shadow:0 3px 0 #C3D8F0}.cx-btns button.cxb.re .gk-p{color:#1D5FA8}
 .cx-btns button.cxb.on,.rs-opts button.rs-opt.on{border:2px solid #5B93D3}.cx-btns button.cxb.on .gk-n::before,.rs-opts button.rs-opt.on .gk-n::before{border:5px solid #2F74C0}
 .cx-btns button.cxb:disabled{opacity:.45;cursor:default}
@@ -1416,6 +1416,14 @@ body{background:var(--bg)}
 
 /* Chữ "Đang xem" của tab Quý đổi màu giống tab Đặc biệt (05/12/2026) */
 .acc.open.q .acc-st{background:#FBE7EC;color:#9F1239}
+
+/* Tiêu đề "ĐIỀU KIỆN CHƯƠNG TRÌNH" màu cam đất, chốt ý 2 (05/12/2026) */
+.orig b{color:#9A3F18}
+
+/* Tab và tiêu đề bảng theo ý 2, chốt 05/12/2026: gạch chân màu theo chương trình, tiêu đề bảng nền xanh nhạt */
+.ps-top .tagbtn.tg.on.q{border-bottom-color:#0B3C5D;color:#0B3C5D}
+.ps-top .tagbtn.tg.on.s{border-bottom-color:#9F1239;color:#9F1239}
+.tb-h,.tbl.gop .tb-h{background:#E6EEF5;color:#0B3C5D;border-bottom:2px solid #0B3C5D}
 
 </style>
 </head>
@@ -2709,7 +2717,7 @@ function lvlTable(d, rows, prog, o = {}) {
     '<span class="tb-q">' + r.qty + '</span><span class="tb-g">' + r.gift + '</span><span class="tb-p"><b>' + (r.P != null ? fmt(r.P) : 'Thiếu giá quà') + '</b>' +
     (!same && rows.length > 1 && r.P != null && r.P <= min + 0.5 ? '<i>Rẻ nhất</i>' : '') + '</span></button>').join('');
   return '<div class="tbl"><div class="tb-h"><span>' + (o.col1 || 'Mua') + '</span><span>' + (o.col2 || 'Tặng') + '</span><span>Giá cuối/' + pu + '</span></div>' + body + '</div>' +
-    '<div class="tb-note">' + (o.note || (rows.length > 1 ? 'Bấm một dòng để đặt số lượng đó.' : 'Bấm dòng trên để đặt số lượng đó.') + (same ? ' Giá mỗi ' + pu + ' không đổi ở mọi mức.' : '')) + '</div>';
+    '<div class="tb-note">' + (o.note || (rows.length > 1 ? 'Chọn một mức để đặt số lượng và xem giá cuối.' : 'Bấm dòng trên để đặt số lượng đó.')) + '</div>';
 }
 // quà không quy ra tiền: bảng mức đặt riêng sản phẩm này; giá cuối lấy đúng như phiếu đơn (quà không đổi giá)
 function pinfoTable(d, x, qk, kmax, label) {
