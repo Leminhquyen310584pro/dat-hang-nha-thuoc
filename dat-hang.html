@@ -1586,7 +1586,9 @@ function shortName(d) { return String(d.t || '').replace(/\s*\(.*$/, '').trim();
 /* Excel ghi chung hai cỡ trong một tên ("250ml và 400ml", "100ml/170ml") cho cả hai dòng Megumi gội/xả và Hada Advanced Nourish Lotion; trên App mỗi dòng
    chỉ ghi cỡ của nó (theo cột quy cách "chai 400ml"), bỏ dòng quy cách vì tên đã nói đủ; quà "tặng cùng loại" cũng tách tên theo cỡ để mục quà và tin Zalo
    không gộp hai cỡ (người dùng bảo 01/12/2026). Chỉ đổi chữ hiển thị: giá và số quà giữ nguyên, dữ liệu Excel giữ nguyên. */
-{ const x = DATA.find(d => d.w === 17); if (x && !/Mua 5 sản phẩm/.test(x.d)) x.d = '* Mua 5 sản phẩm Extra Deep Heat lẻ => tặng 2 Extra Deep Heat\n' + x.d; }
+/* Extra Deep Heat (app công ty 24/12/2026): bỏ dòng "Mua 5 sản phẩm Extra Deep Heat lẻ => tặng 2 Extra Deep Heat",
+   còn đúng 3 CTKM quý theo app công ty: Pack DeepHeat (3 DH + 2 EDH) CK 5%, mốc 380.000đ (có Remos IB) và cùng loại 380.000đ. */
+{ const x = DATA.find(d => d.w === 17); if (x) x.d = 'Mua 1 Pack DeepHeat (3 Deep Heat + 2 Extra Deep Heat) => CK 5%\nNHÓM DƯỢC PHẨM KHÁC & TBYT - Mua mỗi 380k ==> tặng 1 New V.Rohto hoặc 1 V.Rohto Vitamin hoặc 1 Dry Eye hoặc 1 Remos IB\nNHÓM DƯỢC PHẨM KHÁC & TBYT - Mua mỗi 380.000vnđ cùng loại ==> tặng 1 cùng loại (không áp dụng cho Dry Aid, Dry Eye, Mineral Tear và Selsun 1.8)'; }
 const SIZE_PAIR = /\d+\s*ml\s*(?:và|\/|,)\s*\d+\s*ml/gi;
 DATA.forEach(d => {
   const size = (/(\d+)\s*ml/i.exec(d.q || '') || [])[1];
@@ -1626,14 +1628,13 @@ function quyKind(d) {
 // Sản phẩm có nhiều lựa chọn quà/CK của CTKM quý (chọn 1): Selsun 60ml, Gokujyun. SAO Y từ THR_OPTS ở page_tpl.html (tests/test_order.js kiểm giống nhau).
 // Mỗi lựa chọn: f = số mua tối thiểu, n = số quà, o = quà, h = CK % (số nguyên %).
 const ORDER_OPTS = {
-  /* Extra Deep Heat (app công ty 01/12/2026; Deep Heat KHÔNG có): "Mua 5 sản phẩm lẻ => tặng 2 Extra Deep Heat" (mua 10 tặng 4), mặc định; hoặc quà mỗi 380.000đ (chọn một).
-     e: 0 = suất đếm theo SỐ TUÝP; các lựa chọn còn lại giữ mốc tiền của Excel. */
-  17: [{ label: 'Mua 5 · tặng 2 cùng loại', short: 'mỗi 5 tuýp tặng 2 cùng loại', f: 5, n: 2, o: '✓ EXTRA DEEP HEAT tặng cùng loại', h: 0, e: 0, def: true },
-       { label: 'Mỗi 380.000đ · tặng 1 V.Rohto Vitamin', short: 'tặng 1 V.Rohto Vitamin', f: 9, n: 1, o: '⇄ V.ROHTO VITAMIN (giá tặng chéo)', h: 0 },
-       { label: 'Mỗi 380.000đ · tặng 1 New V.Rohto', short: 'tặng 1 New V.Rohto', f: 9, n: 1, o: '⇄ NEW V.ROHTO (giá tặng chéo)', h: 0 },
-       { label: 'Mỗi 380.000đ · tặng 1 Dry Eye', short: 'tặng 1 Dry Eye', f: 9, n: 1, o: '⇄ V.ROHTO DRYEYE (giá tặng chéo)', h: 0 },
-       { label: 'Mỗi 380.000đ · tặng 1 Remos IB', short: 'tặng 1 Remos IB', f: 9, n: 1, o: '⇄ REMOS IB (giá tặng chéo)', h: 0 },
-       { label: 'Mỗi 380.000đ · tặng 1 cùng loại', short: 'tặng 1 cùng loại', f: 9, n: 1, o: '✓ EXTRA DEEP HEAT tặng cùng loại', h: 0 }],
+  /* Extra Deep Heat (app công ty 24/12/2026): đã bỏ "Mua 5 tặng 2 cùng loại", chỉ còn quà mỗi 380.000đ (có Remos IB) hoặc cùng loại 380.000đ.
+     Đặt e: 380000 tường minh để khớp app công ty dù file Excel đang tách nhóm B 320.000đ. Mặc định Dry Eye (giá cuối rẻ nhất ở 9 tuýp: 38.855đ). */
+  17: [{ label: 'Mỗi 380.000đ · tặng 1 Dry Eye', short: 'tặng 1 Dry Eye', f: 9, n: 1, o: '⇄ V.ROHTO DRYEYE (giá tặng chéo)', h: 0, e: 380000, def: true },
+       { label: 'Mỗi 380.000đ · tặng 1 V.Rohto Vitamin', short: 'tặng 1 V.Rohto Vitamin', f: 9, n: 1, o: '⇄ V.ROHTO VITAMIN (giá tặng chéo)', h: 0, e: 380000 },
+       { label: 'Mỗi 380.000đ · tặng 1 New V.Rohto', short: 'tặng 1 New V.Rohto', f: 9, n: 1, o: '⇄ NEW V.ROHTO (giá tặng chéo)', h: 0, e: 380000 },
+       { label: 'Mỗi 380.000đ · tặng 1 Remos IB', short: 'tặng 1 Remos IB', f: 9, n: 1, o: '⇄ REMOS IB (giá tặng chéo)', h: 0, e: 380000 },
+       { label: 'Mỗi 380.000đ · tặng 1 cùng loại', short: 'tặng 1 cùng loại', f: 9, n: 1, o: '✓ EXTRA DEEP HEAT tặng cùng loại', h: 0, e: 380000 }],
   20: [{ label: 'Mua 4 · tặng 1 cùng loại', short: 'tặng 1 cùng loại', f: 4, n: 1, o: '✓ SELSUN 1.8% - 100ML tặng cùng loại', h: 0, e: 0, def: true },
        { label: 'Đạt 380.000đ · tặng 1 V.Rohto Vitamin', short: 'tặng 1 V.Rohto Vitamin', f: 1, n: 1, o: '⇄ V.ROHTO VITAMIN (giá tặng chéo)', h: 0 }],
   40: [{ label: 'Tặng 1 DG Selsun 60ml', short: 'tặng 1', f: 3, n: 1, o: '✓ DG SELSUN 60ML tặng cùng loại', h: 0 },
