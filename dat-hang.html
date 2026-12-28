@@ -2875,19 +2875,62 @@ function subFor(d, key, cond) { return allSubs().find(x => x.prog === key && x.m
 function ruleExcluded(d, line) { const ex = line.match(/\(không áp dụng cho ([^)]+)\)/i); return !!ex && ex[1].split(/\s*,\s*|\s+và\s+/i).some(nm => normK(d.t).includes(normK(nm))); }
 function rulesOf(d) { return String(d.d || '').split(/\n+/).map(s => s.replace(/^\s*[*•]\s*/, '').replace(/\s*Ò\s*/g, ' => ').trim()).filter(Boolean).filter(r => !ruleExcluded(d, r)); }
 const isGrpRule = r => /bất kỳ|kết hợp|các sản phẩm|dòng /i.test(r);
-const COND_RE = /(\([^)]*(?:đồng thời|song song)[^)]*\)|không(?:\s+được)?\s+áp\s+dụng(?:\s+đồng thời)?(?:\s+với)?(?:\s+CTKM\s+(?:quý|đặc biệt)|\s+CT\s+Quý)?|được\s+áp\s+dụng\s+(?:đồng thời|song song)(?:\s+với\s+CT\s+Quý(?:\s+và\s+CTĐB)?)?|cộng\s+dồn|không\s+cộng\s+dồn|\d{1,2}[./]\d{1,2}(?:[./]\d{4})?\s*[–\-]\s*\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|\bCK\s*(?:thêm\s*)?\d+(?:[.,]\d+)?%|\d{1,3}(?:[.,]\d{3})+\s*(?:vnđ|vnd|đ)|\b\d+(?:[.,]\d+)?%|cùng loại|bất kỳ|tặng\s+(?:thêm\s+)?\d+(?:\s+[^.;*⇒→,\n()+]*)?)/gi;
-function hlCond(escaped) {
-  return escaped.replace(COND_RE, m => {
-    if (/(?:đồng thời|song song)/i.test(m) && /không/i.test(m)) return '<strong class="c-no">' + m + '</strong>';
-    if (/(?:đồng thời|song song)/i.test(m)) return '<strong class="c-ok">' + m + '</strong>';
-    if (/^không(?:\s+được)?\s+áp\s+dụng/i.test(m)) return '<strong class="c-no">' + m + '</strong>';
-    if (/^tặng/i.test(m)) { const s = m.trimEnd(); return '<strong class="c-gift">' + s + '</strong>' + m.slice(s.length); }
-    if (/^\d|^CK/i.test(m)) return '<strong class="c-num">' + m + '</strong>';
-    return '<strong class="c-key">' + m + '</strong>';
+function hlCond(rawText) {
+  // Chỉ lọc khi HIỂN THỊ (giữ nguyên dữ liệu gốc Excel/kho)
+  let s = String(rawText || '')
+    .replace(/\s*\(Mail ghi nhầm[^)]*\)/gi, '')
+    .replace(/\s*\(muốn tính phương án này:[^)]*\)/gi, '')
+    .replace(/\s*=\s*=>\s*|\s*=>\s*/g, ' ⇒ ')
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+  s = esc(s);
+  const tokens = [];
+  const save = (cls, txt) => {
+    const id = '\u0000' + tokens.length + '\u0000';
+    tokens.push('<strong class="' + cls + '">' + txt + '</strong>');
+    return id;
+  };
+  // 1) Ngoại lệ, loại trừ & ghi chú cộng/không cộng trong ngoặc
+  s = s.replace(/\([^)]*\)/g, m => {
+    if (/(?:không(?:\s+được)?\s+áp\s+dụng|không\s+bao\s+gồm|không\s+gồm|không\s+tặng\s+kèm|trừ\s+Key\s+partner)/i.test(m)) return save('c-no', m);
+    if (/(?:được\s+áp\s+dụng\s+(?:đồng thời|song song)|áp\s+dụng\s+song\s+song)/i.test(m)) return save('c-ok', m);
+    if (/^[\s(]*không\s+cộng\s+dồn[\s)]*$/i.test(m)) return '(' + save('c-key', 'không cộng dồn') + ')';
+    if (/^[\s(]*cộng\s+dồn[\s)]*$/i.test(m)) return '(' + save('c-key', 'cộng dồn') + ')';
+    if (/chỉ\s+retailer|khách\s+new\s+biz/i.test(m)) return save('c-key', m);
+    return m;
   });
+  // 2) Câu cộng / không cộng không có ngoặc
+  s = s.replace(/(?:Nhóm\s*\d+\s*:\s*)?(?:CT(?:KM)?(?:\s+pack|\s+này)?\s+)?KHÔNG(?:\s+được)?\s+áp\s+dụng\s+(?:đồng thời|song song)[^.;\n*]*\.?/gi, m => save('c-no', m.trim()));
+  s = s.replace(/(?:Nhóm\s*\d+\s*:\s*)?(?:CT(?:KM)?(?:\s+này)?\s+)?[Đđ]ược\s+áp\s+dụng\s+(?:đồng thời|song song)[^.;\n*]*\.?/gi, m => save('c-ok', m.trim()));
+  s = s.replace(/cộng\s+được(?:\s+với)?\s+CTKM\s+quý/gi, m => save('c-ok', m));
+  // 3) Chuỗi quà tặng sau "tặng" (tách từng món theo "hoặc" / "+", giữ nguyên dấu chấm trong tên như V.Rohto)
+  const highlightGiftChain = (prefix, chain) => chain.split(/(\s+hoặc\s+|\s+\+\s+)/i).map((part, idx) => {
+    if (idx % 2 === 1) return part;
+    const tr = part.trim();
+    if (!tr) return part;
+    if (/^CK\s*\d/i.test(tr)) return part.replace(tr, save('c-num', tr));
+    const lead = part.slice(0, part.indexOf(tr)), trail = part.slice(part.indexOf(tr) + tr.length);
+    return lead + save('c-gift', (idx === 0 && prefix ? prefix : '') + tr) + trail;
+  }).join('');
+  s = s.replace(/(tặng\s+(?:thêm\s+)?)((?:(?!\.\s|\.$)[^,;\n*\u0000→⇒])*?)(?=(?:\s+(?:Thời gian|Giới hạn|Áp dụng|Chỉ áp dụng|Theo số|Mỗi khách|CT\s+này|CTKM|\u0000))|\.\s|\.$|[,;\n*\u0000]|$)/gi, (f, pre, body) => highlightGiftChain(pre, body));
+  s = s.replace(/([⇒→]\s*)(\d+\s+(?!cùng\s+loại\b)(?:(?!\.\s|\.$)[^,;\n*\u0000→⇒])*?)(?=(?:\s+(?:Thời gian|Giới hạn|Áp dụng|Chỉ áp dụng|Theo số|Mỗi khách|\u0000))|\.\s|\.$|[,;\n*\u0000]|$)/gi, (f, arrow, body) => {
+    if (/^CK\s*\d/i.test(body) || /^(?:\d{1,3}(?:[.,]\d{3})+|\d+)\s*(?:vnđ|vnd|đ|%)/i.test(body)) return f;
+    return arrow + highlightGiftChain('', body);
+  });
+  // 4) Khoảng ngày & điều kiện bắt buộc
+  s = s.replace(/\d{1,2}[./]\d{1,2}(?:[./]\d{4})?\s*[–\-]\s*\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}\/\d{1,2}\/\d{4}/g, m => save('c-num', m));
+  s = s.replace(/bắt\s+buộc\s+(?:phải\s+)?có\s+[^.;\n*→⇒\u0000]+/gi, m => { const tr = m.trimEnd(); return save('c-key', tr) + m.slice(tr.length); });
+  // 5) Mốc tiền, %, giới hạn & mốc số lượng
+  s = s.replace(/\b(?:CK\s*(?:thêm\s*)?\d+(?:[.,]\d+)?%|\d{1,3}(?:[.,]\d{3})+\s*(?:vnđ|vnd|đ)|\d+\s*triệu\s*(?:vnđ|vnd|đồng)|\b\d+(?:[.,]\d+)?%|tối\s+đa\s+\d+\s*(?:set|pack)(?:\/retailer)?)/gi, m => save('c-num', m));
+  s = s.replace(/\b(\d{1,3}(?:\.\d{3})+)\b/g, m => save('c-num', m));
+  s = s.replace(/\b\d+\s*(?:hộp\s+\d+\s*chai|thanh\s+treo(?:\s+\d+\s*gói)?|pack(?:\s+\d+)?|chai|tuýp|hộp|gói|bộ|cây|đơn\s+vị(?:\s+sản\s+phẩm)?|sản\s+phẩm|set)(?=[\s.,:;)*⇒→/\u0000]|$)/gi, m => save('c-num', m));
+  // 6) Từ khóa điều kiện
+  s = s.replace(/(?:chỉ\s+áp\s+dụng\s+cho[^.;\n*\u0000(]+|áp\s+dụng\s+cho\s+retailer\s+và\s+Local\s+phar\s+chain)/gi, m => { const tr = m.trimEnd(); return save('c-key', tr) + m.slice(tr.length); });
+  s = s.replace(/(?:không\s+cộng\s+dồn|cộng\s+dồn|cùng\s+loại|bất\s+kỳ|kết\s+hợp)/gi, m => save('c-key', m));
+  return s.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[+idx]);
 }
 function fmtCondHtml(lines) {
-  const arr = (Array.isArray(lines) ? lines : [lines]).map(x => String(x || '').replace(/\s*=\s*=>\s*|\s*=>\s*/g, ' ⇒ ').replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
+  const arr = (Array.isArray(lines) ? lines : [lines]).map(x => String(x || '').replace(/[ \t]+/g, ' ').trim()).filter(Boolean);
   if (!arr.length) return '';
   let nhom = '';
   const items = [];
@@ -2901,8 +2944,8 @@ function fmtCondHtml(lines) {
     s.split(/\s+\*\s+|\n+/).map(p => p.trim()).filter(Boolean).forEach(p => items.push(p));
   });
   const head = nhom ? '<div class="c-nhom">' + esc(nhom) + '</div>' : '';
-  if (items.length <= 1) return head + '<p class="c-p">' + hlCond(esc(items[0] || '')) + '</p>';
-  return head + '<ul class="c-ul">' + items.map(p => '<li>' + hlCond(esc(p)) + '</li>').join('') + '</ul>';
+  if (items.length <= 1) return head + '<p class="c-p">' + hlCond(items[0] || '') + '</p>';
+  return head + '<ul class="c-ul">' + items.map(p => '<li>' + hlCond(p) + '</li>').join('') + '</ul>';
 }
 const origBox = (lines, extra) => lines.length || extra ? '<div class="orig"><b>Điều kiện chương trình</b>' + fmtCondHtml(lines) + (extra || '') + '</div>' : '';
 function accWrap(d, tab, id, kind, title, chip, summary, body, firstId) {
@@ -3053,9 +3096,14 @@ function pinfoItems(d) {
       act = (n >= need ? '<span class="thr-ok">✓ Đủ mốc (riêng sản phẩm này)</span>' : '') + pinfoTable(d, x, qk, kmax, label);
     }
     const sb = allSubs().find(z => z.id === 'i' + PINFO.indexOf(x) && z.members.has(d.w) && z.members.size > 1) || null;
-    return { P: null, o: { title: label, e: x.e, stack: x.stack, cum: !!x.cum, group: sb ? groupBlock(d, sb) : '', act: sb && act ? '<div class="px-one">Đặt riêng sản phẩm này</div>' + act : act, full: x.t,
+    const fullTxt = x.full || x.t;
+    const noteBits = ['Quà không tính vào giá', 'mốc tính chung cả nhóm'];
+    if (!/cộng\s+dồn|không\s+cộng\s+dồn/i.test(fullTxt)) noteBits.splice(1, 0, x.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn');
+    if (x.max && !/tối\s+đa\s+\d+\s*set/i.test(fullTxt)) noteBits.push('tối đa ' + x.max + ' set mỗi khách');
+    if (!/áp\s+dụng\s+đồng\s+thời|cộng\s+được/i.test(fullTxt)) noteBits.push(x.stack ? 'cộng được CTKM quý' : 'KHÔNG cộng CTKM quý');
+    return { P: null, o: { title: label, e: x.e, stack: x.stack, cum: !!x.cum, group: sb ? groupBlock(d, sb) : '', act: sb && act ? '<div class="px-one">Đặt riêng sản phẩm này</div>' + act : act, full: fullTxt,
       warn: x.bb ? '<div class="thr-c"><b>⚠ Nhớ điều kiện bắt buộc: ' + esc(x.bb) + '</b></div>' : '',
-      note: 'Quà không tính vào giá · ' + (x.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn') + (x.max ? ' · tối đa ' + x.max + ' set mỗi khách' : '') + ' · ' + (x.stack ? 'cộng được CTKM quý' : 'KHÔNG cộng CTKM quý') + ' · mốc tính chung cả nhóm' } };
+      note: noteBits.join(' · ') } };
   });
 }
 
@@ -3313,7 +3361,7 @@ function packRows(members) {
     if (!hasNoStack) noteParts.push('không cộng CTKM quý của hàng lẻ');
     return '<div class="pack-row pk' + (n > 0 ? ' on' : '') + '" data-pkt="' + t + '"><div class="pk-t"><b>' + esc(PACK_CFG[p.title].name) + '</b>' +
       '<div class="spec orig">' + fmtCondHtml(fullTxt) + '</div>' +
-      (r ? '<div class="pk-p">1 pack = <strong class="c-num">' + fmt(r.pay1) + '</strong> · ' + r.mua + ' ' + esc(r.u) + ' mua + ' + esc(r.giftTxt) + '<br>Giá cuối: ' + hlCond(esc(packPerTxt(r))) + (r.miss ? ' (thiếu giá quà Remos IR Spray 70ml)' : '') + '</div>' : '') +
+      (r ? '<div class="pk-p">1 pack = <strong class="c-num">' + fmt(r.pay1) + '</strong> · ' + r.mua + ' ' + esc(r.u) + ' mua + ' + esc(r.giftTxt) + '<br>Giá cuối: ' + hlCond(packPerTxt(r)) + (r.miss ? ' (thiếu giá quà Remos IR Spray 70ml)' : '') + '</div>' : '') +
       (noteParts.length ? '<div class="pk-n">' + noteParts.join(' · ') + '</div>' : '') + '</div>' +
       '<div class="stepper" role="group" aria-label="Số pack"><button type="button" data-pkd="' + t + '|-1" aria-label="Giảm">−</button>' +
       '<input class="pk-in" type="number" inputmode="numeric" min="0" max="' + PACK_MAX + '" step="1" value="' + n + '" data-pkt="' + t + '" aria-label="Số pack"><button type="button" data-pkd="' + t + '|1" aria-label="Tăng">+</button></div></div>';
