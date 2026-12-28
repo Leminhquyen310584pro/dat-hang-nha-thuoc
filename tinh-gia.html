@@ -1056,7 +1056,7 @@ function renderProgs(){
   const d = selected == null ? null : DATA[selected];
   const list = d ? progsFor(d.w) : [], info = d ? PINFO.filter(x => x.rows.includes(d.w) && progStatus(x) !== 'old') : [];
   progHas = !!(list.length || info.length); $('progBox').hidden = !(mode === 'special' && progHas);
-  if (mode === 'special' && selected != null) $('mode-hint').textContent = !progHas ? 'Sản phẩm này hiện không có CTKM đặc biệt của công ty. Anh có thể tự gõ F, J, K ở bên dưới để thử.' : HINTS.special;
+  if (mode === 'special' && selected != null) $('mode-hint').textContent = !progHas ? 'Sản phẩm này hiện không có CTKM đặc biệt của công ty. Có thể tự gõ F, J, K ở bên dưới để thử.' : HINTS.special;
   box.hidden = list.length < 2;
   list.forEach(p => {
     const w = document.createElement('span'); w.className = 'chipw';
@@ -1334,7 +1334,7 @@ function syncMode(){
   $('secMain').hidden = mode === 'special';
   $('eWrap').hidden = mode === 'special';
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === mode)));
-  $('mode-hint').textContent = (mode === 'special' && selected != null && !progHas) ? 'Sản phẩm này hiện không có CTKM đặc biệt của công ty. Anh có thể tự gõ F, J, K ở bên dưới để thử.' : HINTS[mode];
+  $('mode-hint').textContent = (mode === 'special' && selected != null && !progHas) ? 'Sản phẩm này hiện không có CTKM đặc biệt của công ty. Có thể tự gõ F, J, K ở bên dưới để thử.' : HINTS[mode];
   $('progBox').hidden = !(mode === 'special' && progHas);
   $('jWrap').hidden = $('kWrap').hidden = mode === 'thr';
   $('nWrap').hidden = $('oWrap').hidden = mode === 'special';   // quà của CTKM quý chỉ dùng ở chế độ quý; ở chế độ đặc biệt ô này không được tính nên ẩn cho khỏi nhầm
@@ -1740,7 +1740,7 @@ function renderEach(d){
   card.appendChild(box);
   { const s5 = sp550X(d, F); if (s5) { const n5 = mkEl('div', 'each-r', '✓ Luật 550.000đ Sunplay: ' + s5.k + ' suất · tặng ' + s5.X[0].n + ' ' + s5.X[0].l + (s5.X[0].p > 0 ? ' (' + fmt(s5.X[0].p) + '/cái, trừ vào giá)' : ' (chưa có giá quà)') + '. Suất 550k chỉ nhận quà của suất này, KHÔNG cộng quà suất 430.000đ (các nút quà ở trên không áp dụng).'); n5.style.marginTop = '8px'; card.appendChild(n5); } }
   renderCaring(d, card, F, u);
-  const h = $('nHint'); h.hidden = nOv; h.textContent = 'Tự tính theo số suất (' + k + ' suất × ' + eachPer(ea) + ' quà). Sửa tay thì giữ số anh nhập.';
+  const h = $('nHint'); h.hidden = nOv; h.textContent = 'Tự tính theo số suất (' + k + ' suất × ' + eachPer(ea) + ' quà). Sửa tay thì giữ số đã nhập.';
 }
 function thrText(F, N, og, hPct){
   return 'Mua ' + F + (N ? ' · tặng ' + N + ' ' + (og ? (og.ty === 's' ? 'cùng loại' : giftShort(og.l)) : 'quà') : '') + (hPct ? ' · CK ' + hPct + '%' : '');
