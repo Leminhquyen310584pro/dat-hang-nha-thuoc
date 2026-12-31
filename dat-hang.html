@@ -2984,13 +2984,13 @@ function accWrap(d, tab, id, kind, title, chip, summary, body, firstId) {
 }
 function groupSummary(d, sb) {
   const st = subStat(sb);
-  return 'Đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + esc(sb.reward) + ' · ' + (st.ok ? '✓ đã đủ mốc' : 'còn thiếu <b>' + esc(fmtMix(sb, st.rest)) + '</b>') + ' · ' + (sb.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn');
+  return 'Đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + hlCond(sb.reward) + ' · ' + (st.ok ? '✓ đã đủ mốc' : 'còn thiếu <b>' + esc(fmtMix(sb, st.rest)) + '</b>') + ' · ' + (sb.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn');
 }
 function groupBlock(d, sb) {
   const st = subStat(sb), kk = mxState(st), du = esc(d.u || 'sp');
   const where = brandsOf(sb).slice(0, 2).join(', ');
   const addN = st.ok ? 0 : (sb.tk === 'money' ? Math.ceil(st.rest / cNet(d) - 1e-9) : Math.ceil(st.rest / (sb.weight[d.w] || 1) - 1e-9));
-  return '<div class="px-g st-' + kk + '"><div class="px-gt">Tính chung ' + sb.members.size + ' sản phẩm' + (where ? ' (' + esc(where) + ')' : '') + ': đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + esc(sb.reward) + '</div>' +
+  return '<div class="px-g st-' + kk + '"><div class="px-gt">Tính chung ' + sb.members.size + ' sản phẩm' + (where ? ' (' + esc(where) + ')' : '') + ': đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + hlCond(sb.reward) + '</div>' +
     mxBar4(st) +
     '<div class="px-gn">' + (st.ok ? '✓ Cả đơn đang có <b>' + esc(fmtMix(sb, st.t)) + '</b> · đủ mốc' : 'Cả đơn đang có <b>' + esc(fmtMix(sb, st.t)) + '</b> / ' + esc(fmtMix(sb, sb.thr)) + ' · còn thiếu <b>' + esc(fmtMix(sb, st.rest)) + '</b>') + '</div>' +
     '<div class="px-gc">' + (sb.cum ? 'Cộng dồn: đơn này góp, các đơn khác cộng thêm' : 'Phải đủ trong MỘT đơn hàng') + '</div>' +
@@ -3147,7 +3147,7 @@ function optLine(d, n) {
     return { qty, gift: esc(o.short) + (c && c.both && c.both.ck ? '<span>+ CK ' + +(c.both.ck * 100).toFixed(2) + '% đặc biệt</span>' : ''), P: c ? c.P : (!r.miss && r.P != null ? r.P : null), opt: i, on: i === cur && n === qty };
   });
   const lab = 'CTKM quý, chọn 1 trong ' + opts.length + ' ưu đãi' + (d.e > 0 && !opts.some(o => o.e === 0) ? ' (mua từ ' + fmt(d.e) + ')' : '') + ':';
-  const own = '<div class="thr px-q"><div class="px-res"><b>' + lab + '</b></div>' + lvlTable(d, rows, 'q', { col2: 'Ưu đãi', note: 'Bấm một dòng để chọn ưu đãi đó.' }) + '</div>';
+  const own = '<div class="thr px-q"><div class="px-res"><b>' + lab + '</b></div>' + lvlTable(d, rows, 'q', { col2: 'Ưu đãi', note: 'Bấm một dòng để chọn ưu đãi đó.' }) + origBox(rulesOf(d)) + '</div>';
   const gsub = allSubs().find(x => x.kind === 'q' && x.members.has(d.w) && x.members.size > 1);   // Selsun 60ml: nhóm đơn 160.000đ với 50ml và Dầu xả (30/11/2026)
   if (!gsub) return own;
   return accWrap(d, 'q', 'own', 'q', '① Mua riêng sản phẩm này', '', esc(lab), own, 'own') +
