@@ -244,10 +244,10 @@ h1{font-size:20px;margin:0;letter-spacing:-.01em}
 .pgh .pg-sub{font-size:12px;font-weight:500;color:var(--muted);line-height:1.35}
 .pgh .pg-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .pgtag{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
-.pgtag.yes{background:var(--quy-soft);color:var(--quy-ink)}
-.pgtag.no{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.pgtag.yes{background:#DCF5EA!important;color:#065F46!important}
+.pgtag.no{background:#FEE2E2!important;color:#B91C1C!important;border:0!important}
 .pgtag.date{background:var(--none-soft);color:var(--muted)}
-.pgtag.urgent{background:var(--bad);color:#FFFFFF}
+.pgtag.urgent{background:#FEE2E2!important;color:#B91C1C!important}
 .pgh small{align-self:flex-start;margin-top:3px}
 .pgh .chev{align-self:flex-start;margin-top:2px}
 .top-note{font-size:12.5px;color:var(--muted);padding:10px 14px 2px}
@@ -1575,12 +1575,12 @@ html{background:#EEF7F3!important}
 .orig .c-ul li,.mx-cond .c-ul li{position:relative;padding-left:13px;line-height:1.42;color:#274438}
 .orig .c-ul li::before,.mx-cond .c-ul li::before{content:"•";position:absolute;left:2px;top:0;color:#0F766E;font-weight:700}
 .dbt .orig .c-ul li::before,.mx-cond.d .c-ul li::before{color:#C2410C}
-.orig strong.c-num,.mx-cond strong.c-num{font-weight:700;color:#0F3326}
-.orig strong.c-key,.mx-cond strong.c-key{font-weight:600;color:#0F3326}
-.orig strong.c-gift,.mx-cond strong.c-gift{font-weight:700;color:#065F46}
-.dbt .orig strong.c-gift,.mx-cond.d strong.c-gift{color:#9A3412}
-.orig strong.c-ok,.mx-cond strong.c-ok{font-weight:700;color:#065F46}
-.orig strong.c-no,.mx-cond strong.c-no{font-weight:700;color:#B91C1C}
+strong.c-num{font-weight:700;color:#0F3326}
+strong.c-key{font-weight:600;color:#0F3326}
+strong.c-gift{font-weight:700;color:#065F46}
+.dbt .orig strong.c-gift,.mx-cond.d strong.c-gift,.pg-d strong.c-gift,.st-d strong.c-gift{color:#9A3412}
+strong.c-ok{font-weight:700;color:#065F46}
+strong.c-no{font-weight:700;color:#B91C1C}
 
 /* ===== Thẻ Pack (Lipice, Remos IB, Deep Heat...) đồng bộ thẻ sản phẩm & nhấn mạnh ý chính (28/12/2026) ===== */
 #catalog .pack-row{border-radius:13px!important;border:1px solid #CFE5DA!important;box-shadow:0 2px 8px rgba(6,78,59,.06)!important;background:#FFFFFF!important;margin-top:10px!important}
@@ -2996,13 +2996,15 @@ function accWrap(d, tab, id, kind, title, chip, summary, body, firstId) {
 }
 function groupSummary(d, sb) {
   const st = subStat(sb);
-  return 'Đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + hlCond(sb.reward) + ' · ' + (st.ok ? '✓ đã đủ mốc' : 'còn thiếu <b>' + esc(fmtMix(sb, st.rest)) + '</b>') + ' · ' + (sb.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn');
+  const cls = sb.kind === 'd' ? ' st-d' : '';
+  return '<span class="' + cls.trim() + '">Đủ <strong class="c-num">' + esc(fmtMix(sb, sb.thr)) + '</strong> → ' + hlCond(sb.reward) + ' · ' + (st.ok ? '<strong class="c-ok">✓ đã đủ mốc</strong>' : 'còn thiếu <strong class="c-num">' + esc(fmtMix(sb, st.rest)) + '</strong>') + ' · ' + esc(sb.cum ? 'cộng dồn' : 'phải đủ trong 1 đơn') + '</span>';
 }
 function groupBlock(d, sb) {
   const st = subStat(sb), kk = mxState(st), du = esc(d.u || 'sp');
   const where = brandsOf(sb).slice(0, 2).join(', ');
+  const cls = sb.kind === 'd' ? ' st-d' : '';
   const addN = st.ok ? 0 : (sb.tk === 'money' ? Math.ceil(st.rest / cNet(d) - 1e-9) : Math.ceil(st.rest / (sb.weight[d.w] || 1) - 1e-9));
-  return '<div class="px-g st-' + kk + '"><div class="px-gt">Tính chung ' + sb.members.size + ' sản phẩm' + (where ? ' (' + esc(where) + ')' : '') + ': đủ <b>' + esc(fmtMix(sb, sb.thr)) + '</b> → ' + hlCond(sb.reward) + '</div>' +
+  return '<div class="px-g st-' + kk + cls + '"><div class="px-gt">Tính chung ' + sb.members.size + ' sản phẩm' + (where ? ' (' + esc(where) + ')' : '') + ': đủ <strong class="c-num">' + esc(fmtMix(sb, sb.thr)) + '</strong> → ' + hlCond(sb.reward) + '</div>' +
     mxBar4(st) +
     '<div class="px-gn">' + (st.ok ? '✓ Cả đơn đang có <b>' + esc(fmtMix(sb, st.t)) + '</b> · đủ mốc' : 'Cả đơn đang có <b>' + esc(fmtMix(sb, st.t)) + '</b> / ' + esc(fmtMix(sb, sb.thr)) + ' · còn thiếu <b>' + esc(fmtMix(sb, st.rest)) + '</b>') + '</div>' +
     '<div class="px-gc">' + (sb.cum ? 'Cộng dồn: đơn này góp, các đơn khác cộng thêm' : 'Phải đủ trong MỘT đơn hàng') + '</div>' +
@@ -3642,19 +3644,19 @@ function mxBar4(st) { return '<div class="mx-bar4 st-' + mxState(st) + '"><i sty
 function mixRow(s, st, withBrands, noBtn, noTitle) {
   const tag = s.kind === 'q' ? '<i class="mxtag q">CTKM quý</i>' : '<i class="mxtag d">CTKM đặc biệt</i>';
   const kk = mxState(st);
-  const bits = [fmtMix(s, st.t) + ' / ' + fmtMix(s, s.thr)];
-  if (!s.cond && s.reward) bits.push(s.reward);
+  const bits = ['<strong class="c-num">' + esc(fmtMix(s, st.t)) + '</strong> / <strong class="c-num">' + esc(fmtMix(s, s.thr)) + '</strong>'];
+  if (!s.cond && s.reward) bits.push(hlCond(s.reward));
   if (s.kind === 'd' && s.id.charAt(0) !== 'i' && !s.full) {   // có nguyên văn công ty thì không ghi lại ý cộng / không cộng CTKM quý
-    bits.push(s.stack ? 'cộng được CTKM quý' : 'KHÔNG cộng CTKM quý');
-    bits.push(s.cum ? 'cộng dồn (các đơn khác cộng vào, trang chỉ thấy đơn này)' : 'phải đủ trong 1 đơn');
+    bits.push(s.stack ? '<strong class="c-ok">cộng được CTKM quý</strong>' : '<strong class="c-no">KHÔNG cộng CTKM quý</strong>');
+    bits.push(esc(s.cum ? 'cộng dồn (các đơn khác cộng vào, trang chỉ thấy đơn này)' : 'phải đủ trong 1 đơn'));
   }
   const condHtml = s.cond ? '<div class="mx-cond ' + (s.kind === 'q' ? 'q' : 'd') + '"><b>Điều kiện chương trình</b>' + fmtCondHtml(s.full || s.cond) + '</div>' : '';
   const bl = brandsOf(s);
   const extra = s.members.size > 1 ? '<div class="s">Gồm ' + s.members.size + ' sản phẩm · nhãn ' + esc(bl.slice(0, 4).join(', ') + (bl.length > 4 ? '…' : '')) + '</div>' : '';
   let warn = '';
   if (st.ok && s.req && !DATA.some(d => (qtyOf[d.w] || 0) > 0 && norm(d.t).includes(norm(s.req.replace(/^1\s*/, ''))))) warn = '<div class="s warn-t">⚠ Nhớ điều kiện bắt buộc: ' + esc(s.req) + '</div>';
-  return '<div class="mx-row st-' + kk + (st.ok ? ' ok' : '') + '"><div class="t4"><span class="ic">' + MX_ICON[kk] + '</span><div class="ti">' + (noTitle ? '' : '<b>' + tag + esc(mixHead(s).full) + (s.sub ? ' · ' + esc(s.sub) : '') + '</b>') + '<div class="stt">' + esc(mxStatusText(s, st)) + '</div></div></div>' +
-    mxBar4(st) + '<div class="s">' + bits.map(esc).join(' · ') + '</div>' + condHtml + extra + warn +
+  return '<div class="mx-row st-' + kk + (s.kind === 'd' ? ' st-d' : '') + (st.ok ? ' ok' : '') + '"><div class="t4"><span class="ic">' + MX_ICON[kk] + '</span><div class="ti">' + (noTitle ? '' : '<b>' + tag + esc(mixHead(s).full) + (s.sub ? ' · ' + esc(s.sub) : '') + '</b>') + '<div class="stt">' + esc(mxStatusText(s, st)) + '</div></div></div>' +
+    mxBar4(st) + '<div class="s">' + bits.join(' · ') + '</div>' + condHtml + extra + warn +
     (noBtn || s.members.size < 2 ? '' : '<button type="button" class="mx-order" data-mxo="' + esc(s.id) + '">Đặt đơn ' + esc(mixHead(s).full) + ' ›</button>') + '</div>';
 }
 // Thanh "Đơn hỗn hợp" trong một nhãn hàng: luôn hiện (kể cả khi đơn còn trống) để anh biết nhãn này có mốc ghép đơn.
@@ -3675,7 +3677,7 @@ function mixBrandStrip(b) {
   const best = act.slice().sort(rank)[0], allOk = best.st.ok;
   return '<div class="mixbar st-' + mxState(best.st) + (allOk ? ' ok-bar' : '') + '"><div class="mx-top"><b>Đơn hỗn hợp · ' + (allOk ? 'đã đủ mốc' : 'gần đạt nhất') + '</b><span>' + (allOk ? esc(mixHead(best.s).full) : 'còn thiếu ' + fmtMix(best.s, best.st.rest)) + '</span></div>' +
     mxBar4(best.st) +
-    '<div class="mx-sub">' + (best.s.kind === 'q' ? 'CTKM quý' : 'CTKM đặc biệt') + ' · ' + esc(mixHead(best.s).full) + ' · ' + fmtMix(best.s, best.st.t) + ' / ' + fmtMix(best.s, best.s.thr) + '</div>' + btn + '</div>';
+    '<div class="mx-sub">' + (best.s.kind === 'q' ? 'CTKM quý' : 'CTKM đặc biệt') + ' · ' + esc(mixHead(best.s).full) + ' · <strong class="c-num">' + esc(fmtMix(best.s, best.st.t)) + '</strong> / <strong class="c-num">' + esc(fmtMix(best.s, best.s.thr)) + '</strong></div>' + btn + '</div>';
 }
 // Thanh trên cùng của một chương trình đang mở (cách xem theo chương trình): mọi mốc của chương trình, kể cả chưa có sản phẩm
 function mixProgStrip(g) {
@@ -3685,8 +3687,8 @@ function mixProgStrip(g) {
   const best = rows.slice().sort((a, b2) => (a.st.ok - b2.st.ok) || (b2.st.pct - a.st.pct))[0];
   const head = '<div class="mixbar st-' + mxState(best.st) + (best.st.ok ? ' ok-bar' : '') + '"><div class="mx-top"><b>' + (best.st.ok ? '✓ Đơn này đã đủ' : 'Đơn này') + '</b><span>' +
     (best.st.ok ? esc(best.s.reward || 'nhận ưu đãi') : 'còn thiếu ' + fmtMix(best.s, best.st.rest)) + '</span></div>' +
-    mxBar4(best.st) + '<div class="mx-sub">' + fmtMix(best.s, best.st.t) + ' / ' + fmtMix(best.s, best.s.thr) +
-    (best.s.reward ? ' → ' + esc(best.s.reward) : '') + '</div></div>';
+    mxBar4(best.st) + '<div class="mx-sub' + (best.s.kind === 'd' ? ' st-d' : '') + '"><strong class="c-num">' + esc(fmtMix(best.s, best.st.t)) + '</strong> / <strong class="c-num">' + esc(fmtMix(best.s, best.s.thr)) + '</strong>' +
+    (best.s.reward ? ' → ' + hlCond(best.s.reward) : '') + '</div></div>';
   return head + (rows.length > 1 ? '<div class="mx-list">' + rows.map(x => mixRow(x.s, x.st, false)).join('') + '</div>' : '');
 }
 // ---- BƯỚC 2: giá cuối thật của đơn hỗn hợp (cùng công thức với màn Đơn hỗn hợp ở trang Tính giá: mixComputeR cho luật nhóm, mixCompute cho CTKM đặc biệt)
@@ -4308,10 +4310,10 @@ function progHtml() {
     shown++;
     const n = daysLeft(g.e), urgent = n <= EXP_DAYS, open = forced || openProgs.has(g.key);
     const dm = g.e.slice(8, 10) + '/' + g.e.slice(5, 7);
-    const sub = g.conds.slice(0, 2).map(esc).join(' · ') + (g.conds.length > 2 ? ' · +' + (g.conds.length - 2) + ' mức khác' : '');
+    const sub = g.conds.slice(0, 2).map(hlCond).join(' · ') + (g.conds.length > 2 ? ' · +' + (g.conds.length - 2) + ' mức khác' : '');
     out.push('<section class="grp pg" style="--brand:' + (urgent ? 'var(--bad)' : 'var(--primary)') + '">' +
       '<button type="button" class="grp-h pgh" data-pgk="' + esc(g.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-        '<span class="pg-main"><b>' + esc(g.name) + '</b><span class="pg-sub">' + sub + '</span>' +
+        '<span class="pg-main"><b>' + esc(g.name) + '</b><span class="pg-sub pg-d">' + sub + '</span>' +
         '<span class="pg-tags"><i class="pgtag ' + (g.stack ? 'yes' : 'no') + '">' + (g.stack ? 'cộng được CTKM quý' : 'KHÔNG cộng CTKM quý') + '</i>' +
         '<i class="pgtag ' + (urgent ? 'urgent' : 'date') + '">' + (urgent ? 'còn ' + n + ' ngày · hết hạn ' + dm : 'hết hạn ' + dm) + '</i></span></span>' +
         '<small>' + list.length + ' SKU</small><span class="chev" aria-hidden="true">›</span></button>' +
